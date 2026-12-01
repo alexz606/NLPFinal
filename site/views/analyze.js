@@ -175,4 +175,18 @@ export async function render(main, ctx) {
   });
   form.addEventListener("submit", (e) => { e.preventDefault(); warm(); run(); });
   submit.addEventListener("click", warm);
+
+  // Start loading the analyzer as soon as the view opens, so it downloads while the user types.
+  client().then((c) => {
+    if (!ctx.isCurrent()) return;
+    if (!c.isSupported()) {
+      form.hidden = true;
+      errorHost.append(el("div", { class: "error-box", role: "alert" },
+        el("p", {}, el("strong", { text: "Error: " }), c.UNSUPPORTED_MESSAGE),
+        el("p", {}, el("a", { href: "#/", text: "Go to the Library" }))));
+    } else {
+      setStatus(GETTING_READY);
+      warm();
+    }
+  }, () => {});
 }

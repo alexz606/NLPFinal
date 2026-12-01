@@ -23,6 +23,9 @@ const SITE = path.join(ROOT, "site");
 const PYODIDE_VERSION = "314.0.8";
 const PYODIDE_BASE = `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/`;
 const ANALYZE = process.argv.includes("--analyze");
+// Node-only: Pyodide caches downloaded wheels in packageCacheDir, which otherwise defaults to the
+// package base URL taken as a relative path (creating ./https:/cdn.jsdelivr.net/...).
+const CACHE_DIR = path.join(HERE, "node_modules", ".cache", "pyodide-packages");
 
 let failures = 0;
 function check(name, ok, detail = "") {
@@ -41,7 +44,7 @@ for (const f of ["pyodide/nltk_data.zip", "py/pipeline/nltk_features.py", "worke
 {
   const t0 = performance.now();
   const { loadPyodide, version } = await import("pyodide");
-  const py = await loadPyodide({ packageBaseUrl: PYODIDE_BASE });
+  const py = await loadPyodide({ packageBaseUrl: PYODIDE_BASE, packageCacheDir: CACHE_DIR });
   await py.loadPackage("nltk");
   py.unpackArchive(new Uint8Array(readFileSync(path.join(SITE, "pyodide/nltk_data.zip"))), "zip", {
     extractDir: "/home/pyodide",
@@ -74,10 +77,19 @@ json.dumps({
 
 // ---------- Part 2: the real site/worker.mjs over the message protocol ----------
 const npmPyodide = pathToFileURL(path.join(HERE, "node_modules/pyodide/pyodide.mjs")).href;
+// worker.mjs imports the jsDelivr pyodide.mjs; serve the same-version npm build through a wrapper that
+// adds the Node-only options (package cache dir; stdout/stderr, since worker threads have no stdout fd).
+const wrapper = `
+import * as P from ${JSON.stringify(npmPyodide)};
+export * from ${JSON.stringify(npmPyodide)};
+export const loadPyodide = (opts = {}) => P.loadPyodide({
+  packageCacheDir: ${JSON.stringify(CACHE_DIR)},
+  stdout: (s) => console.log("[py]", s), stderr: (s) => console.error("[py]", s),
+  ...opts });`;
 const hooks = `
 export async function resolve(specifier, context, next) {
   if (specifier === ${JSON.stringify(PYODIDE_BASE + "pyodide.mjs")})
-    return { url: ${JSON.stringify(npmPyodide)}, shortCircuit: true };
+    return { url: ${JSON.stringify("data:text/javascript," + encodeURIComponent(wrapper))}, shortCircuit: true };
   return next(specifier, context);
 }`;
 const bootstrap = `

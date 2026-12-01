@@ -15,7 +15,7 @@ const SITE = path.join(ROOT, "site");
 const BASE = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/";
 
 const { loadPyodide, version } = await import("pyodide");
-const py = await loadPyodide({ packageBaseUrl: BASE });
+const py = await loadPyodide({ packageBaseUrl: BASE, packageCacheDir: path.join(HERE, "node_modules/.cache/pyodide-packages") });
 await py.loadPackage("nltk");
 py.unpackArchive(new Uint8Array(readFileSync(path.join(SITE, "pyodide/nltk_data.zip"))), "zip", {
   extractDir: "/home/pyodide",
