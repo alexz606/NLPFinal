@@ -1,0 +1,3 @@
+- e2e: under BASE_URL data comes via helpers.getJson (HTTP); live test compares data-compound of `[data-testid=sentence-text] .sent` with tests/fixtures/live_expected.json (regen: python tests/make_live_expected.py; test_live_expected.py guards staleness). `node --test .` fails on Node 22: use `*.test.mjs`.
+- UI facts: one sentence-text container, .sent spans; spacy-unavailable only after a result; no lemma-richness on Analyze; mean shown at 2 dp.
+- parity.mjs reads site/py/pipeline/files.json. about.json numbers are checked by tests/test_about_numbers.py (derived from eval.json).

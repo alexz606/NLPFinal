@@ -90,7 +90,7 @@ describe("Text detail #/text/<id>", () => {
     const n = d.sections.flatMap((s) => s.sentences).length;
     await tid(page, "sentence-text").first().waitFor();
     assert.ok((await tid(page, "sentence-text").first().innerText()).length > 0);
-    assert.equal(await page.locator('[data-testid="sentence-text"]').count(), n, "one sentence-text element per sentence in the JSON");
+    assert.equal(await page.locator('[data-testid="sentence-text"] .sent').count(), n, "one .sent span per sentence in the JSON");
   });
 
   test("chart canvases render when Chart.js loads", { skip: CDN_SKIP }, async () => {
@@ -183,8 +183,8 @@ describe("Analyze #/analyze", () => {
   test("form, spaCy-unavailable note, empty submit gives an error; Pyodide warms up on open", async () => {
     const page = await open("/analyze");
     await tid(page, "analyze-input").waitFor();
-    for (const t of ["analyze-input", "analyze-kind", "analyze-submit", "analyze-status", "spacy-unavailable"]) await visible(tid(page, t), t);
-    assert.match(await tid(page, "spacy-unavailable").innerText(), /spaCy runs only at build time/);
+    for (const t of ["analyze-input", "analyze-kind", "analyze-submit", "analyze-status"]) await visible(tid(page, t), t);
+    assert.equal(await tid(page, "spacy-unavailable").count(), 0, "spacy-unavailable appears only after a result");
     assert.equal(await tid(page, "lemma-richness").count(), 0, "no separate lemma-richness panel on Analyze");
     // Analyze intentionally calls warmUp() on open: Pyodide must be requested here.
     for (let i = 0; i < 60 && !page.log.requests.some((u) => PYODIDE_RE.test(u)); i++) await page.waitForTimeout(250);
@@ -221,10 +221,16 @@ describe("Analyze #/analyze", () => {
     await tid(page, "analyze-submit").click();
     await tid(page, "analyze-results").waitFor({ timeout: 90000 });
     const shown = await tid(page, "analyze-results").innerText();
+    // exact per-sentence values from data-compound, compared at full precision with the CPython fixture
+    const sents = page.locator('[data-testid="sentence-text"] .sent');
+    assert.equal(await sents.count(), ref.n_sentences, "sentence count equals CPython");
+    const got = (await sents.evaluateAll((els) => els.map((e) => e.getAttribute("data-compound")))).map(Number);
+    assert.deepEqual(got, ref.sentence_compounds, "sentence compounds equal CPython");
+    // overall mean is displayed to 2 decimals (ui-spec 5.2)
     const c = ref.compound_mean;
-    assert.ok([c.toFixed(4), c.toFixed(3)].some((s) => shown.includes(s)), `compound ${c} not found in results text`);
-    assert.ok(ref.label && shown.toLowerCase().includes(ref.label), `label ${ref.label} not shown`);
-    assert.equal(await page.locator('[data-testid="sentence-text"]').count(), ref.n_sentences, "sentence count equals CPython");
+    const two = `${c >= 0 ? "+" : "-"}${Math.abs(c).toFixed(2)}`;
+    assert.ok(shown.includes(two) || shown.includes(c.toFixed(4)), `mean ${two} not found in results text`);
+    assert.match(await tid(page, "spacy-unavailable").innerText(), /spaCy runs only at build time/);
     for (const t of ["section-sentiment-chart", "top-words", "sentence-text"]) await visible(tid(page, t), t);
     await visible(tid(page, "spacy-unavailable"), "spacy-unavailable");
     assert.equal(await tid(page, "analyze-error").count(), 0, "no error shown");
