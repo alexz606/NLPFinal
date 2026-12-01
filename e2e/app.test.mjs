@@ -179,6 +179,7 @@ describe("Pyodide is requested only by Analyze", () => {
 describe("Analyze #/analyze", () => {
   test("form, spaCy-unavailable note, empty submit gives an error; Pyodide warms up on open", async () => {
     const page = await open("/analyze");
+    await tid(page, "analyze-input").waitFor();
     for (const t of ["analyze-input", "analyze-kind", "analyze-submit", "analyze-status", "spacy-unavailable"]) await visible(tid(page, t), t);
     assert.match(await tid(page, "spacy-unavailable").innerText(), /spaCy runs only at build time/);
     // Analyze intentionally calls warmUp() on open: Pyodide must be requested here.

@@ -454,10 +454,10 @@ Common to all charts:
 | Type | `bar` (vertical), one dataset |
 | Data | `nltk.sentiment.sections[i].compound_mean` (4 dp) |
 | x labels | section number only ("1", "2"…); x axis title = type word: "Stanza", "Paragraph" or "Part" from `sections[0].rule` (stanzas / paragraphs / equal_chunks). Full label ("Stanza 3") goes in the tooltip title |
-| x ticks | `autoSkip: false` when ≤ 24 parts; `autoSkip: true, maxRotation: 0` when more, so labels never collide |
+| x ticks | `autoSkip: false` when ≤ 24 parts; `autoSkip: true, maxRotation: 0` when more, so labels never collide. When `autoSkip` is on, some bars have no visible number: the tooltip title (full label) and the table (every part) are the mapping, and the chart summary adds "Every few part numbers are shown on the axis; hover a bar or see the table for all {N}." |
 | y axis | `min: -1, max: 1`, `ticks.stepSize: 0.5`, tick text with sign (`+0.5`, `0`, `−0.5`), title "Tone (−1 very negative to +1 very positive)" |
 | Zero line | `scales.y.grid.color` function: tick value 0 → `--ink-muted`, `lineWidth` 2; other ticks `--grid`, width 1 |
-| Neutral band | inline plugin `neutralBand` (`beforeDatasetsDraw`): fill rect from y=−0.05 to y=+0.05 across the chart area with `--band`; label "neutral" in 12 px `--ink-muted`, drawn just **above** the band at the right end (at 240 px high the band is only about 6 px tall, too thin to hold text). Draw order: band first, bars over it |
+| Neutral band | inline plugin `neutralBand`: fill rect from y=−0.05 to y=+0.05 across the chart area with `--band` in `beforeDatasetsDraw` (bars drawn over it). The "neutral" label is drawn in `afterDatasetsDraw`, 12 px `--ink-muted`, at the **left** end inside the plot (`textAlign: "left"`, x = `chartArea.left + 4`), just above the band (at 240 px high the band is only about 6 px tall, too thin to hold text), with no backing rectangle. If it would collide with a bar, drop the canvas label: the HTML legend already says "Neutral (between −0.05 and +0.05)" |
 | Bar color | per-bar array: label positive → `--pos`; neutral → `--neu`; negative → `--neg` (use `nltk.sentiment.sections[i].label`). `borderColor` same, `borderWidth: 2` so tiny bars still show |
 | `minBarLength` | 3 (px) so near-zero parts stay visible |
 | `barPercentage` / `categoryPercentage` | 0.8 / 0.9 |
@@ -475,11 +475,11 @@ Common to all charts:
 | Type | mixed: `bar` dataset (parts) + `line` dataset (whole-text reference, 2 points spanning all categories, drawn as a dashed horizontal line; use a dataset with the same value repeated per category, `pointRadius: 0`) |
 | Data | `nltk.richness.sections[i].mattr`; reference = `nltk.richness.overall.mattr` |
 | x axis | same labels as 6.1 |
-| y axis | `min: 0, max: 1`, `stepSize: 0.25`, title "Vocabulary variety (0 repeats a lot, 1 never repeats)". Never truncated |
+| y axis | `min: 0, max: 1`, `stepSize: 0.25`, tick labels formatted to two decimals with trailing zero trimmed (0, 0.25, 0.5, 0.75, 1; never rounded to 0.3 / 0.8). Title: two lines, `["Vocabulary variety", "(0 repeats a lot, 1 never)"]`, 12 px, so it is not clipped in a 240 px chart. Never truncated |
 | Bar color | `--series`; `borderColor` `--series` 1 px |
 | Short parts | where `mattr_window < 50` (part has fewer than 50 words, so it falls back to a plain different-word ratio): fill uses a diagonal-hatch canvas pattern (stripes `--series` on `--surface`, 45°, 6 px) and the tooltip adds "Short part (23 words): measured differently, so don't compare it directly." Legend entry for hatch: "Hatched = fewer than 50 words" |
 | Null values | `mattr: null` (no words): no bar, tooltip "No words in this part", table cell "n/a" |
-| Reference line | `--ink-muted`, `borderDash: [6, 4]`, `borderWidth: 2`; HTML legend entry "- - - Whole text 0.78" (value from overall mattr) |
+| Reference line | `--ink-muted`, `borderDash: [6, 4]`, `borderWidth: 2`; HTML legend entry "- - - Whole text 0.78" (value from overall mattr). With a single part the line has nothing to span: omit both the line and its legend entry, and say the whole-text value in the summary instead |
 | Tooltip | title part label; `Vocabulary variety 0.75 (0 to 1)`, `61 words, 45 different words`, `Words used once: 84%` (hapax_ratio × 100), short-part note if any |
 | `aria-label` | "Vocabulary variety by part, bar chart from 0 to 1. 27 parts. Details below." |
 | Table columns | Part · Words · Different words · Vocabulary variety · Different-word ratio · Words used once |
@@ -501,7 +501,7 @@ Common to all charts:
 ### 6.4 Lists that are not charts
 
 People / Places / Groups, key phrases, aspects and word pairs are **ranked lists, not charts**, because each is a name with a small count and the names are the content.
-Word pairs (`collocations`): `<ol>` of up to 10 rows: pair text (`phrase`) in bold, `×count`, and a "strength" word: do not show the likelihood-ratio `score` as a headline. Show it only in a `title`-free tooltip button (`?` on the column header): "Strength: higher means the two words are together more often than chance would explain." and print the value as small muted number "strength 21.4" (1 decimal). Order is the JSON order (score desc).
+Word pairs (`collocations`): `<ol>` of up to 10 rows: pair text (`phrase`) in bold, `×count`, and a "strength" word: do not show the likelihood-ratio `score` as a headline. Show it only behind a `?` tooltip button on the column header (a real button, not a `title` attribute): "Strength: higher means the two words are together more often than chance would explain." and print the value as small muted number "strength 21.4" (1 decimal). Order is the JSON order (score desc).
 
 ### 6.5 Text alternatives (generated by `lib/panels.js`)
 
@@ -516,7 +516,12 @@ Short alternative = canvas `aria-label` (per chart above). Long alternative = `<
 
 ## 7. Labels and tooltips (plain-language copy)
 
-Rules: show the scale with every number ("Tone +0.42, from −1 to +1"); use "about" for model-derived numbers in prose; one-sentence tooltip; no jargon in the label itself. "Part" means the reader's section type word: **Stanza** (lyrics), **Paragraph** (speech/review with blank lines), **Part** (evenly cut text). When the UI needs a generic word, use "Part".
+Rules: show the scale with every number ("Tone +0.42, from −1 to +1"; the Library card is the one exception, 5.1); use "about" for model-derived numbers in prose; one-sentence tooltip; no jargon in the label itself.
+
+**One word per place: `partWord(rule, plural)`.** The reader's section type word is **Stanza** (`rule: stanzas`, lyrics), **Paragraph** (`rule: paragraphs`, speech/review with blank lines) or **Part** (`rule: equal_chunks`, or any unknown rule). The function returns that word, singular or plural ("Stanza"/"Stanzas", lowercase in prose).
+- Use the specific word wherever a text's `sections[0].rule` is known: the summary tile, the chart axis title and tooltip titles, "in parts 1, 4" lists, table headers, "Jump to {word} N" buttons, the highlighted-text `<h3>`s, chart summaries.
+- Use plain "part"/"Parts" only in generic prose that is not about one text (intros, the About page, tooltips of shared metrics) and on Library cards, where the rule is not in `index.json` (5.1).
+- On Analyze, the rule follows the kind chosen (lyrics → Stanza; speech and review → Paragraph; very short text → Part).
 
 ### 7.1 Metrics shown in the UI
 
@@ -593,7 +598,7 @@ Rules: show the scale with every number ("Tone +0.42, from −1 to +1"); use "ab
 | Key phrases | "spaCy finds noun phrases, such as 'fellow citizens', and counts how often each appears." |
 | Things and how they're described | "spaCy links a thing to the describing words used with it, such as 'amazing grace'." |
 | Parts at a glance | "One row per part, with the NLTK scores and the spaCy counts side by side." |
-| About: accuracy | "We scored 200 movie reviews whose rating we already know and counted how often the tone verdict matched." |
+| About: accuracy | "We scored ‹n› movie reviews whose rating we already know and counted how often the tone verdict matched." (`‹n›` from the headline result in `eval.json`) |
 
 ---
 
@@ -618,7 +623,7 @@ Every fetch has loading, empty and error states. Status messages that appear wit
 | People | "No people found in this text." |
 | Places | "No places found in this text." |
 | Groups | "No groups found in this text." |
-| All three empty | "spaCy found no people, places or groups. It only finds names it recognizes, so this can be empty or incomplete." (one message above the three columns; columns still render with their individual line) |
+| All three empty | "spaCy found no people, places or groups. It only finds names it recognizes, so this can be empty or incomplete." (one message, `data-testid="entities-empty"`, a sibling above the three column divs, not inside them; columns still render with their individual line) |
 | Key phrases | "No key phrases found." |
 | Things and how they're described | "No describing words were found next to a thing." |
 | Word pairs | "No pair of words appears together at least twice, so there is nothing to show." |
@@ -633,7 +638,7 @@ One `role="status"` region (`analyze-status`) near the button. Plain-text progre
 
 | `stage` | Copy (status text) |
 |---|---|
-| (first call, before any message) | "Getting ready. The first time, your browser downloads the analyzer (a few megabytes); next time it is much faster." |
+| (before any message) | "Getting ready. The first time, your browser downloads the analyzer; next time it is much faster." (no size promise; add "about {n} MB" only if `build_info.json` provides the number) |
 | `pyodide` | "Starting Python in your browser… {pct}%" |
 | `nltk` | "Loading the language tools (NLTK)… {pct}%" |
 | `data` | "Loading word lists and sentence data… {pct}%" |
@@ -641,6 +646,8 @@ One `role="status"` region (`analyze-status`) near the button. Plain-text progre
 | `analyze` | "Reading your text… {pct}%" |
 | `ready` | "Analyzer ready." (then immediately continue if the user already pressed Analyze) |
 | result | "Done. Results are below." |
+
+Robustness: an unknown `stage` keeps showing the previous stage's text (never blank, never an error); a repeated or out-of-order stage is ignored for the live region (announce each known stage at most once) but still updates the `<progress>`; a missing `pct` makes the `<progress>` indeterminate (no `value` attribute) and the status text omits the "{pct}%" part.
 
 If the worker's `message` field has text, show it as a muted second line (truncate, never as the only information). Announce a stage change at most once per stage (do not update the live region on every percent tick; update the visible `<progress>` only). Percent is for sighted users; the text sentence is what the live region announces.
 
@@ -655,7 +662,7 @@ If the worker's `message` field has text, show it as a muted second line (trunca
 | `python_error` | "Error: Something went wrong while analyzing your text. Try again, or try a shorter text." | **Try again** button; message from worker in a `<details>` "Technical details" |
 | any other / no code | "Error: Something unexpected happened." + Technical details | **Try again** button |
 
-Client-side check before calling the worker: empty (after trim) → `empty` message immediately; > 20,000 → `too_long`. The error box replaces any previous error and clears on the next submit.
+**Who checks what.** The frontend checks emptiness (after trim) and length before posting to the worker: empty → `empty` message immediately; more than 20,000 characters → `too_long` with `{n}` = the length it counted (shown with thousands separators). The worker repeats both checks and may return the same codes; the frontend renders either with the same copy (for a worker-returned `too_long`, use `{n}` from the worker if given, else the frontend's own count). `aria-invalid="true"` is set on the textarea at the moment the error is shown (on submit) and cleared on the next `input` event. The error box replaces any previous error and clears on the next submit.
 
 ### 8.5 Offline / no-script
 `<noscript>`: "This app needs JavaScript to draw the results." The Library works offline only if previously loaded (no promise made).
@@ -666,7 +673,8 @@ Client-side check before calling the worker: empty (after trim) → `empty` mess
 
 - One `<h1>` per view; panels `<h2>`; sub-parts `<h3>`; no skipped levels. Landmarks: `<header>`, `<nav aria-label="Main">`, `<main>`, `<footer>`. Skip link first in the DOM.
 - Focus: 3 px outline `--focus` with 2 px offset on every interactive element (`:focus-visible`); never `outline: none` without replacement. Focus ring contrast ≥ 3:1 (6.39 light, 8.85 dark on page backgrounds).
-- Targets ≥ 24 x 24 px (WCAG 2.2 target size minimum); buttons/inputs ≥ 40 px high.
+- Targets ≥ 24 x 24 px (WCAG 2.2 target size minimum); buttons/inputs ≥ 40 px high, except the 24 px `?` tip buttons (WCAG 2.5.8 exception, 4.3).
+- Programmatic focus targets that are not controls (the `<h1>`, the `<h3>` after "Jump to Part N") get a visible indicator too: `.reading h3:focus { outline: 2px dashed var(--focus); outline-offset: 4px; }`; `h1:focus` may stay unstyled because the page title just changed.
 - Forms: visible `<label for>` on textarea and select; error text linked with `aria-describedby`; `aria-invalid="true"` on the textarea when empty/too long.
 - Charts: `role="img"` + `aria-label` + summary sentence + table (section 6). Tooltips on canvas are mouse-only extras; all numbers are in the table.
 - Tables: `<caption>` (visually hidden is fine), `<th scope>`, no empty header cells.
@@ -676,7 +684,7 @@ Client-side check before calling the worker: empty (after trim) → `empty` mess
 - Zoom: layout works at 200% zoom and 320 px width without horizontal page scroll (only the parts table scrolls inside its own region).
 - Color alone is never the only cue: tone (glyph + word + number + bar direction), badges (word + shape), highlighted sentences (tint + border style + marker + sr text), hatch for short parts, "This app" and "correct" text tags in About.
 - Reduced motion respected. No autoplay, no timers.
-- Both themes pass the contrast table in 3.2; e2e should run axe in light and dark (`page.emulateMedia({ colorScheme: "dark" })`).
+- Both themes should pass axe, which is the source of truth (the table in 3.2 is unverified); e2e should run axe in light and dark (`page.emulateMedia({ colorScheme: "dark" })`).
 
 ---
 
@@ -694,8 +702,8 @@ Client-side check before calling the worker: empty (after trim) → `empty` mess
 | `top-words` | Text, Analyze results | top-words chart container |
 | `collocations` | Text, Analyze results | word-pairs list container |
 | `sentence-text` | Text, Analyze results | highlighted-text container |
-| `lemma-richness` | Text (data); Analyze (unavailable state) | distinct-base-words panel |
-| `entities-people` `entities-places` `entities-groups` | Text | the three columns |
+| `lemma-richness` | Text only | distinct-base-words panel (not on Analyze; see 5.3) |
+| `entities-people` `entities-places` `entities-groups` | Text | the three column `<div>`s, each holding its `<h3>`, list and "Show all" button |
 | `noun-phrases` | Text | key phrases panel |
 | `aspects` | Text | described-things panel |
 | `analyze-input` | Analyze | textarea |
@@ -704,7 +712,7 @@ Client-side check before calling the worker: empty (after trim) → `empty` mess
 | `analyze-status` | Analyze | status region |
 | `analyze-results` | Analyze | results container (rendered only after success) |
 | `analyze-error` | Analyze | error box (rendered only on error) |
-| `spacy-unavailable` | Analyze | the spaCy "not available" panel |
+| `spacy-unavailable` | Analyze (results only) | the one combined spaCy "not available" panel |
 | `eval-table` | About | results table |
 | `confusion-matrix` | About | matrix table |
 | `resources-list` | Resources | container of groups/links |
@@ -712,11 +720,34 @@ Client-side check before calling the worker: empty (after trim) → `empty` mess
 
 Additional attributes (not in the contract, safe to add): `data-source` on every panel root; `data-label` and `data-compound` on sentence spans; `data-part="<index>"` on part rows and headings.
 
+### 10.1 v1.1 testids (not yet implemented)
+
+**Proposals only.** They are not part of the contract above, and the existing tests must keep passing without them. The frontend adds them when convenient; QA may use a proposed id only after it exists in `site/`. "Contract" means: once added, renaming needs a heads-up to QA.
+
+| Proposed testid | View | Element | Status |
+|---|---|---|---|
+| `entities-empty` | Text | the "all three empty" message, sibling above the columns (5.2, 8.2) | contract once added |
+| `parts-table` | Text, Analyze | the "Parts at a glance" `<table>` | contract once added |
+| `jump-to-part-<index>` | Text, Analyze | the "Jump to Part N" button in row `<index>` (0-based, same as `data-part`) | contract once added |
+| `toggle-highlight` | Text, Analyze | "Highlight tone" checkbox | contract once added |
+| `toggle-scores` | Text, Analyze | "Show scores" checkbox | contract once added |
+| `toggle-announce` | Text, Analyze | "Read the tone of every sentence aloud" checkbox (5.2 panel 2) | contract once added |
+| `show-all-noun-phrases`, `show-all-aspects`, `show-all-entities-people`, `show-all-entities-places`, `show-all-entities-groups` | Text | the "Show all N" / "Show fewer" button of each list (one button toggling `aria-expanded`) | contract once added |
+| `show-all-words` | Text, Analyze | the "All 25 words" `<details>` of the top-words panel | optional |
+| `retry-button` | Library, Text, About, Resources | the Retry button in the load-error state (8.1) | contract once added |
+| `analyze-retry` | Analyze | the "Try again" button in `analyze-error` (8.4) | contract once added |
+| `analyze-example` | Analyze | the "Use an example" button (5.3) | contract once added |
+| `confusion-select` | About | the "Which test?" `<select>` | contract once added |
+| `card-tone-<id>`, `card-variety-<id>`, `card-names-<id>` | Library | the tone, variety and names lines inside `text-card-<id>` | optional |
+| `sentence-mix` | Text, Analyze | the stacked sentence-mix bar plus its caption | optional |
+
 ---
 
 ## 11. Notes for other owners (not edits; for handoff)
 
 - **frontend-engineer:** build tokens exactly as in 3.1; all inline plugins named here (`neutralBand`, `barValueLabels`, hatch pattern) are small `plugins: [...]` objects local to a chart, no extra libraries. Everything here is expressible with Chart.js 4.6.1 core options (`minBarLength`, `indexAxis`, `scales.y.grid.color` as a function, `animation`, mixed bar+line).
-- **qa-test-engineer:** (1) the data tables sit inside a closed `<details>`, so they exist but are not "visible" until opened; assert with `toHaveCount` or open the details first. (2) The `lemma-richness` testid also appears on Analyze, in its unavailable state. (3) `not-found` is also used for an unknown text id. (4) `nav-resources` is only on the header link; the footer Resources link has no testid. (5) Run axe in light and dark schemes.
-- **evaluation-docs-analyst:** About copy comes from `about.json`; the headline sentence and balanced-sample "guessing = 50%" comparison are generated from `eval.json` by the frontend, so keep `about.json` free of hard-coded accuracy numbers.
-- **meta-agent / knowledge:** `knowledge/ux-dataviz-designer/` still says "Review Analyzer / Review detail" and the label table lacks speech/lyrics terms (Stanza, Paragraph, "Parts"); also add a note on WCAG 1.4.13 (tooltips) and 2.5.8 (target size). No change was made by me.
+- **qa-test-engineer:** (1) the data tables sit inside a closed `<details>`, so they exist but are not "visible" until opened; assert with `toHaveCount` or open the details first. (2) `lemma-richness` exists only on Text detail; on Analyze the single `spacy-unavailable` panel covers base words (changed from the earlier draft; update any test that expects `lemma-richness` on Analyze). (3) `not-found` is also used for an unknown text id. (4) `nav-resources` is only on the header link; the footer Resources link has no testid. (5) Run axe in light and dark schemes; axe, not the 3.2 table, is the contrast source of truth. (6) **About numbers: compare against `site/data/eval.json` (headline accuracy, `n`, matrix cells), never against literal figures such as 68% or 59/76**; the wireframe numbers are placeholders. (7) The proposed testids in 10.1 are not implemented; do not depend on them yet.
+- **frontend-engineer:** `index.html` first load: no focus move (4.1). Analyze: `warmUp()` on view open, idempotent (5.3). About: eval panel after the `evaluation` section (5.4). Inline plugins are `neutralBand`, `barValueLabels` and the hatch pattern; file layout is yours.
+- **build-pipeline-engineer (request, not a change I made):** optionally emit `display_title`, `subtitle`, and a `section_word` (or `rule`) per `index.json` entry so cards need no id parsing (5.1).
+- **evaluation-docs-analyst:** About copy comes from `about.json`; the headline sentence and balanced-sample "guessing at random" comparison are generated from `eval.json` by the frontend, so keep `about.json` free of hard-coded accuracy numbers, and include a section with `id: "evaluation"` so the eval panel lands after it.
+- **meta-agent / knowledge:** `knowledge/ux-dataviz-designer/` says "Review Analyzer / Review detail" (the INDEX screen list) and its label table lacks speech/lyrics terms (Stanza, Paragraph, "Parts"); also add notes on WCAG 1.4.13 (tooltips) and 2.5.8 (target size). No change was made by me.
