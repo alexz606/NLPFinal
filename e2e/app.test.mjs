@@ -6,6 +6,7 @@ import { startServer, launch, newPage, route, siteBuilt, indexJson, textJson, ev
 
 let server, browser;
 const notBuilt = siteBuilt();
+const PYODIDE_RE = /pyodide(\.asm|\.mjs)|nltk_data\.zip|worker\.mjs/;
 const tid = (p, id) => p.getByTestId(id);
 const visible = async (loc, msg) => assert.ok(await loc.first().isVisible(), msg);
 
@@ -164,13 +165,25 @@ describe("About, Resources, not-found, nav", () => {
   });
 });
 
+describe("Pyodide is requested only by Analyze", () => {
+  for (const [name, hash] of [["Library", "/"], ["Text detail", "/text/speech-1961-kennedy"], ["About", "/about"], ["Resources", "/resources"]]) {
+    test(`${name} never requests Pyodide`, async () => {
+      const page = await open(hash);
+      await page.waitForLoadState("load");
+      await page.waitForTimeout(1500);
+      assert.deepEqual(page.log.requests.filter((u) => PYODIDE_RE.test(u)), []);
+    });
+  }
+});
+
 describe("Analyze #/analyze", () => {
-  test("form, spaCy-unavailable note, empty submit gives an error; no Pyodide before submit", async () => {
+  test("form, spaCy-unavailable note, empty submit gives an error; Pyodide warms up on open", async () => {
     const page = await open("/analyze");
     for (const t of ["analyze-input", "analyze-kind", "analyze-submit", "analyze-status", "spacy-unavailable"]) await visible(tid(page, t), t);
     assert.match(await tid(page, "spacy-unavailable").innerText(), /spaCy runs only at build time/);
-    await page.waitForTimeout(1000);
-    assert.deepEqual(page.log.requests.filter((u) => /pyodide\.asm|nltk_data\.zip/.test(u)), [], "Pyodide loaded before submit");
+    // Analyze intentionally calls warmUp() on open: Pyodide must be requested here.
+    for (let i = 0; i < 60 && !page.log.requests.some((u) => PYODIDE_RE.test(u)); i++) await page.waitForTimeout(250);
+    assert.ok(page.log.requests.some((u) => PYODIDE_RE.test(u)), "Analyze view should load Pyodide (warmUp)");
     await tid(page, "analyze-submit").click();
     await tid(page, "analyze-error").waitFor();
     assert.ok((await tid(page, "analyze-error").innerText()).trim().length > 0);
