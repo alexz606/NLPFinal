@@ -6,7 +6,7 @@
       "paragraphs": [
         "Sentiment here is a lexicon-based estimate of tone, not the truth about what the author meant. VADER looks words up in a list and applies a few rules, so it can miss sarcasm, irony and words whose feeling depends on the topic (for example, \"unpredictable\" is praise for a thriller).",
         "It was tested on movie reviews, which are not speeches or songs. We have no labelled speeches or lyrics, so we cannot say how accurate it is on them. Treat the sentiment of a speech or song as a reading aid, not a measurement.",
-        "The accuracy figures below come from one labelled sample, so they carry sampling error. [PLACEHOLDER: add the 95% interval for the headline accuracy once eval.json exists (T11/T15).]"
+        "The accuracy figures below come from one labelled sample, so they carry sampling error. The headline accuracy (0.660 on 200 reviews) could plausibly be anywhere from 0.59 to 0.72 (95% interval), so differences of a few points between methods are not meaningful."
       ]
     },
     {
@@ -58,10 +58,10 @@
       "heading": "How well does the sentiment work?",
       "paragraphs": [
         "Accuracy is the share of reviews whose predicted label (positive or negative) matches the label the reviewer's own star rating gave them. Guessing would score 0.50.",
-        "Headline: VADER, averaging sentence scores, on a balanced sample of 200 movie reviews (100 positive, 100 negative, chosen with a fixed random seed). [PLACEHOLDER: accuracy and interval from eval.json, filled by T15.]",
-        "The tables below are generated from the build's evaluation file and also show the whole 2,000-review set and 10,662 review snippets for reference.",
-        "The 0.1 cut-off used for the sentence-average method was chosen in earlier exploration on the same movie review data, not on separate held-out data. The reported accuracy for that method is therefore slightly optimistic. [PLACEHOLDER: confirm wording against pipeline/evaluate.py in T11.]",
-        "[PLACEHOLDER: typical error causes (plot summaries, sarcasm, negation, domain words, mixed reviews) with counts from the tagged error sample, T11/T15.]"
+        "Headline: VADER, averaging sentence scores, on a balanced sample of 200 movie reviews (100 positive, 100 negative, chosen with a fixed random seed). Result: 0.660 correct (132 of 200), 95% interval 0.592 to 0.722. It labelled 80% of the negative reviews correctly but only 52% of the positive ones; it leans negative. Scoring each whole review in one go instead gives 0.625 on the same sample.",
+        "The tables below are generated from the build's evaluation file and also show the whole 2,000-review set (0.681 with sentence averaging, 0.635 scoring whole reviews) and 10,662 review snippets (0.612) for reference.",
+        "The 0.1 cut-off used for the sentence-average method was chosen in earlier exploration on the same movie review data, not on separate held-out data. The reported accuracy for that method is therefore slightly optimistic. As a check, we re-chose the cut-off on the first five folds of the reviews (it came out at 0.06) and scored the other five: 0.668, against 0.671 for 0.1. The cut-off is not what drives the result.",
+        "Where it goes wrong: on the sample, 48 positive reviews were called negative and 20 negative reviews were called positive. We did not tag a full error sample. Reading the eight examples shown in the tables (not a systematic count), the usual causes are plot summaries full of grim events inside a positive review, reviews that mix praise and complaint, figurative language (\"sucked my brains out\" as praise), and a final verdict that the word list cannot see."
       ]
     },
     {

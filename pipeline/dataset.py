@@ -85,7 +85,8 @@ def _display_source(text_entry: dict) -> str:
 
 
 def load_library(manifest: dict | None = None) -> list[dict]:
-    """All library texts in manifest order. `text` is `sections.normalize(raw)`.
+    """All library texts in manifest order. `text` is `sections.normalize(raw)`, where raw is
+    the file text, or the detokenized review for movie_reviews entries.
 
     Imports `pipeline.sections` lazily, so the eval helpers work without it.
     """
