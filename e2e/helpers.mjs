@@ -3,7 +3,6 @@
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { existsSync, readFileSync } from "node:fs";
-import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
@@ -28,7 +27,7 @@ export async function startServer(root = SITE) {
       let p = decodeURIComponent(new URL(req.url, "http://x").pathname);
       if (p.endsWith("/")) p += "index.html";
       const file = path.join(root, path.normalize(p));
-      if (!file.startsWith(root)) throw new Error("outside root");
+      if (path.relative(root, file).startsWith("..")) throw new Error("outside root");
       if (!(await stat(file)).isFile()) throw new Error("not a file");
       res.writeHead(200, { "content-type": TYPES[path.extname(file)] ?? "application/octet-stream" });
       res.end(await readFile(file));
@@ -42,7 +41,7 @@ export async function startServer(root = SITE) {
 }
 
 export async function launch() {
-  const exe = process.env.CHROMIUM_PATH || (existsSync("/opt/pw-browsers/chromium") ? "/opt/pw-browsers/chromium" : undefined);
+  const exe = process.env.CHROMIUM_PATH || undefined; // unset: Playwright's own browser; set CHROMIUM_PATH for a preinstalled one
   return chromium.launch({ headless: true, executablePath: exe, args: ["--no-sandbox"] });
 }
 
@@ -62,24 +61,46 @@ export async function newPage(browser, base) {
 export const route = (base, hash) => `${base}#${hash}`;
 export const tid = (page, id) => page.getByTestId(id);
 
+export const REQUIRED_FILES = ["index.html", "app.js", "worker.mjs", "data/index.json", "data/eval.json",
+  "pyodide/nltk_data.zip", "py/pipeline/nltk_features.py"];
+
 export function siteBuilt() {
-  if (process.env.BASE_URL) return null; // external server (deploy preview / dev server)
-  const miss = ["index.html", "app.js", "data/index.json"].filter((f) => !existsSync(path.join(SITE, f)));
-  return miss.length ? `missing site/{${miss.join(",")}}: frontend (T9) or build not present` : null;
+  if (process.env.BASE_URL) return null; // external server (deploy preview): checked over HTTP by checkRemote()
+  const miss = REQUIRED_FILES.filter((f) => !existsSync(path.join(SITE, f)));
+  return miss.length ? `missing site/{${miss.join(",")}}: frontend or build not present (run the build and pipeline.bundle_pyodide)` : null;
 }
 
-export const indexJson = () => JSON.parse(readFileSync(path.join(SITE, "data/index.json"), "utf8"));
-export const textJson = (id) => JSON.parse(readFileSync(path.join(SITE, "data/texts", `${id}.json`), "utf8"));
-export const evalExists = () => existsSync(path.join(SITE, "data/eval.json"));
-
-/** CPython reference for the live-analysis comparison. */
-export function cpythonAnalyze(text, kind) {
-  const py = process.env.PYTHON || path.join(ROOT, ".venv/bin/python");
-  const code = "import sys,json;from pipeline.nltk_features import analyze;a=json.load(sys.stdin);print(json.dumps(analyze(a['text'],a['kind'])))";
-  const r = spawnSync(existsSync(py) ? py : "python3", ["-c", code], {
-    cwd: ROOT, input: JSON.stringify({ text, kind }), encoding: "utf8",
-    env: { ...process.env, NLTK_DATA: process.env.NLTK_DATA || path.join(ROOT, "nltk_data") },
-  });
-  if (r.status !== 0) throw new Error(`cpython analyze failed: ${r.stderr}`);
-  return JSON.parse(r.stdout);
+/** Under BASE_URL: every required file must answer 200 on the URL under test. Returns an error string or null. */
+export async function checkRemote(base) {
+  if (!process.env.BASE_URL) return null;
+  const miss = [];
+  for (const f of REQUIRED_FILES) {
+    try {
+      const r = await fetch(new URL(f, base), { method: "GET" });
+      if (r.status !== 200) miss.push(`${f} (${r.status})`);
+    } catch (e) {
+      miss.push(`${f} (${e.message})`);
+    }
+  }
+  return miss.length ? `${base} is missing: ${miss.join(", ")}` : null;
 }
+
+/** JSON from the URL under test (BASE_URL) or from site/ on disk. */
+export async function getJson(rel) {
+  if (process.env.BASE_URL) {
+    const base = process.env.BASE_URL.replace(/\/?$/, "/");
+    const r = await fetch(new URL(rel, base));
+    if (!r.ok) throw new Error(`GET ${rel} -> ${r.status}`);
+    return r.json();
+  }
+  return JSON.parse(readFileSync(path.join(SITE, rel), "utf8"));
+}
+export const indexJson = () => getJson("data/index.json");
+export const textJson = (id) => getJson(`data/texts/${id}.json`);
+export const evalJson = () => getJson("data/eval.json");
+export const evalExists = async () => {
+  try { await evalJson(); return true; } catch { return false; }
+};
+
+/** Committed CPython reference for the live-analysis test (tests/fixtures/live_expected.json). No Python needed. */
+export const liveExpected = () => JSON.parse(readFileSync(path.join(ROOT, "tests/fixtures/live_expected.json"), "utf8"));

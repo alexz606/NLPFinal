@@ -12,9 +12,11 @@
 
 const PYODIDE_VERSION = "314.0.8";
 const PYODIDE_BASE = `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/`;
+// Length is counted in Unicode code points ([...text].length), the same unit as Python len().
 const MAX_CHARS = 20000;
 const KINDS = ["speech", "lyrics", "review"];
-const PY_FILES = ["__init__.py", "sections.py", "nltk_features.py"];
+// The list of shipped modules lives in one place: pipeline/bundle_pyodide.py PY_FILES, which the
+// bundler writes to site/py/pipeline/files.json next to the copies.
 const HOME = "/home/pyodide";
 
 let pyodideReady = null; // Promise<{py, live, versions}>
@@ -53,13 +55,26 @@ from pipeline.nltk_features import analyze as _analyze
 LIVE_META = {"schema_version": "1.0.0", "id": "live", "group": "live", "title": "Your text",
              "author": None, "year": None, "label": None, "source": None}
 
+MAX_CHARS = ${MAX_CHARS}
+
+def _error_code(msg):
+    # Contract (nltk-expert): analyze() raises ValueError("empty") when there are no alphabetic
+    # tokens, ValueError("unknown kind: ...") from sections.split, and a ValueError containing
+    # "too long" when max_chars is exceeded.
+    if msg == "empty":
+        return "empty"
+    if msg.startswith("unknown kind"):
+        return "python_error"
+    if "too long" in msg.lower():
+        return "too_long"
+    return "python_error"
+
 def _live_json(text, kind):
     try:
-        result = {**LIVE_META, "kind": kind, **_analyze(text, kind), "spacy": None}
+        result = {**LIVE_META, "kind": kind, **_analyze(text, kind, max_chars=MAX_CHARS), "spacy": None}
     except ValueError as e:
         msg = str(e)
-        code = "empty" if msg == "empty" else ("too_long" if "too long" in msg.lower() else "python_error")
-        return json.dumps({"ok": False, "code": code, "message": msg})
+        return json.dumps({"ok": False, "code": _error_code(msg), "message": msg})
     return json.dumps({"ok": True, "data": result}, sort_keys=True, ensure_ascii=False, allow_nan=False)
 
 def _versions():
@@ -68,8 +83,11 @@ def _versions():
                        "nltk": nltk.__version__})
 
 # Warm the lazy loaders (Punkt, stopwords, VADER lexicon) so the first analysis is fast
-# and missing data fails during init, not during the user's first request.
-_analyze("Ready to go. This works well.", "speech")
+# and missing data fails during init, not during the user's first request. Every kind, with a
+# one-block text (equal_chunks rule) and a two-block text (paragraphs / stanzas rule).
+for _kind in ("speech", "lyrics", "review"):
+    for _text in ("Ready to go. This works well.", "Ready to go.\nThis works well.\n\nIt doesn't hurt. Nice!"):
+        _analyze(_text, _kind, max_chars=MAX_CHARS)
 `;
 
 async function load(id) {
@@ -90,11 +108,12 @@ async function load(id) {
     py.unpackArchive(zip, "zip", { extractDir: HOME });
 
     progress(id, "module", 85, "Loading the analysis code");
+    const pyFiles = JSON.parse(await fetchOk(new URL("./py/pipeline/files.json", import.meta.url), "text"));
     const sources = await Promise.all(
-      PY_FILES.map((f) => fetchOk(new URL(`./py/pipeline/${f}`, import.meta.url), "text")),
+      pyFiles.map((f) => fetchOk(new URL(`./py/pipeline/${f}`, import.meta.url), "text")),
     );
     py.FS.mkdirTree(`${HOME}/pipeline`);
-    PY_FILES.forEach((f, i) => py.FS.writeFile(`${HOME}/pipeline/${f}`, sources[i]));
+    pyFiles.forEach((f, i) => py.FS.writeFile(`${HOME}/pipeline/${f}`, sources[i]));
     py.runPython(GLUE);
 
     const live = py.globals.get("_live_json");
@@ -134,8 +153,9 @@ async function handle(msg) {
     if (typeof text !== "string" || text.trim() === "") {
       throw new WorkerError("empty", "Please enter some text to analyze.");
     }
-    if (text.length > MAX_CHARS) {
-      throw new WorkerError("too_long", `Text is ${text.length} characters; the limit is ${MAX_CHARS}.`);
+    const nChars = [...text].length; // code points, like Python len()
+    if (nChars > MAX_CHARS) {
+      throw new WorkerError("too_long", `Text is ${nChars} characters; the limit is ${MAX_CHARS}.`);
     }
     if (!KINDS.includes(kind)) {
       throw new WorkerError("python_error", `Unknown text kind "${kind}"`);
@@ -151,7 +171,13 @@ async function handle(msg) {
       const lines = String((e && e.message) || e).trim().split("\n");
       throw new WorkerError("python_error", lines[lines.length - 1]);
     }
-    if (!out.ok) throw new WorkerError(out.code, out.code === "empty" ? "The text has no words to analyze." : out.message);
+    if (!out.ok) {
+      const message =
+        out.code === "empty" ? "The text has no words to analyze."
+        : out.code === "too_long" ? `The text is longer than ${MAX_CHARS} characters.`
+        : out.message;
+      throw new WorkerError(out.code, message);
+    }
     progress(id, "analyze", 100, "Done");
     post({ id, type: "result", data: out.data });
   } catch (e) {

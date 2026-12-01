@@ -1,0 +1,20 @@
+{
+  "_comment": "CPython reference for the e2e live-analysis test. Regenerate: python tests/make_live_expected.py",
+  "compound_mean": 0.0507,
+  "kind": "review",
+  "label": "positive",
+  "n_sentences": 4,
+  "n_words": 18,
+  "nltk_version": "3.9.4",
+  "section_compounds": [
+    0.6766,
+    -0.5752
+  ],
+  "sentence_compounds": [
+    0.7539,
+    0.5994,
+    -0.6249,
+    -0.5255
+  ],
+  "text": "The acting was not great, but the soundtrack is AMAZING! I loved it.\n\nWorst ending ever. Terrible plot!"
+}

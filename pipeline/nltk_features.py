@@ -1,6 +1,14 @@
 """NLTK features: tokens, richness, top words, collocations, VADER by sentence/section.
 
 Imports only the standard library, nltk and pipeline.sections (runs in CPython and Pyodide).
+
+Tokenization convention: a "word" is a lowercased Treebank token that passes str.isalpha().
+Hyphenated compounds ("well-made"), numbers and punctuation are therefore excluded from
+counts, richness, top words and collocations. This is a deliberate team decision.
+
+Errors: ValueError("empty") when no word remains; ValueError("Text too long: ...") when the
+opt-in max_chars is exceeded (the worker maps messages containing "too long" to too_long).
+Sentiment shares (pos/neu/neg) are rounded independently and may not sum to exactly 1.
 """
 import math
 from collections import Counter
@@ -20,6 +28,8 @@ N_COLLOCATIONS = 10
 
 _SIA = None
 _STOP = None
+_STOP_REVIEW = None
+EMPTY = "empty"
 
 
 def _sia():
@@ -36,6 +46,18 @@ def _stop():
     return _STOP
 
 
+def _stop_review():
+    global _STOP_REVIEW
+    if _STOP_REVIEW is None:
+        _STOP_REVIEW = _stop() | {"film", "movie"}
+    return _STOP_REVIEW
+
+
+def _check_len(text, max_chars):
+    if max_chars is not None and len(text) > max_chars:
+        raise ValueError("Text too long: %d characters (limit %d)" % (len(text), max_chars))
+
+
 def _label(compound):
     if compound >= 0.05:
         return "positive"
@@ -45,7 +67,7 @@ def _label(compound):
 
 
 def _words(sentence_text):
-    return [w for w in (t.lower() for t in word_tokenize(sentence_text)) if w.isalpha()]
+    return [w for w in (t.lower() for t in word_tokenize(sentence_text, preserve_line=True)) if w.isalpha()]
 
 
 def _mattr(tokens, window=MATTR_WINDOW):
@@ -105,19 +127,18 @@ def lemma_richness(lemmas: list) -> dict:
 
 
 def _top(tokens, limit, kind):
-    drop = set(_stop())
-    if kind == "review":
-        drop |= {"film", "movie"}
+    drop = _stop_review() if kind == "review" else _stop()
     counts = Counter(w for w in tokens if len(w) >= 3 and w not in drop)
     ranked = sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))[:limit]
     return [{"word": w, "count": c} for w, c in ranked]
 
 
-def _collocations(tokens):
-    if len(tokens) < 2:
+def _collocations(sentence_tokens):
+    """Bigrams counted inside sentences only (no pair spans a sentence boundary)."""
+    if sum(len(t) for t in sentence_tokens) < 2:
         return []
     sw = _stop()
-    finder = BigramCollocationFinder.from_words(tokens)
+    finder = BigramCollocationFinder.from_documents(sentence_tokens)
     finder.apply_freq_filter(2)
     finder.apply_word_filter(lambda w: len(w) < 3 or w in sw)
     scored = finder.score_ngrams(BigramAssocMeasures.likelihood_ratio)
@@ -157,18 +178,21 @@ def _sentiment(secs):
             "label": _label(overall), "sentences": sent_rows, "sections": sec_rows}
 
 
-def sentiment_only(text: str, kind: str) -> dict:
+def sentiment_only(text: str, kind: str, max_chars=None) -> dict:
     """The nltk["sentiment"] block, same code path as analyze()."""
+    _check_len(text, max_chars)
     return _sentiment(sections.split(sections.normalize(text), kind))
 
 
-def analyze(text: str, kind: str) -> dict:
+def analyze(text: str, kind: str, max_chars=None) -> dict:
+    _check_len(text, max_chars)
     norm = sections.normalize(text)
     secs = sections.split(norm, kind)
-    sec_tokens = [[w for sen in s["sentences"] for w in _words(sen["text"])] for s in secs]
+    sent_tokens = [[_words(sen["text"]) for sen in s["sentences"]] for s in secs]
+    sec_tokens = [[w for st in sts for w in st] for sts in sent_tokens]
     tokens = [w for st in sec_tokens for w in st]
     if not tokens:
-        raise ValueError("empty")
+        raise ValueError(EMPTY)
     n_sent = sum(len(s["sentences"]) for s in secs)
     nltk_block = {
         "nltk_version": nltk.__version__,
@@ -183,7 +207,7 @@ def analyze(text: str, kind: str) -> dict:
         "top_words": _top(tokens, TOP_WORDS, kind),
         "section_top_words": [{"index": s["index"], "words": _top(st, SECTION_TOP_WORDS, kind)}
                               for s, st in zip(secs, sec_tokens)],
-        "collocations": _collocations(tokens),
+        "collocations": _collocations([st for sts in sent_tokens for st in sts]),
         "lemma_richness": None,
     }
     return {"text": norm, "sections": secs, "nltk": nltk_block}

@@ -3,7 +3,7 @@
 Run: python -m pipeline.evaluate --out site/data/eval.json
 
 Methods
-- document:      VADER compound of the whole raw review >= 0 -> pos.
+- document:      VADER compound of the whole detokenized review (the text the app scores) >= 0 -> pos.
 - sentence_mean: the app's own path (nltk_features.sentiment_only on the detokenized
                  review, kind "review"); mean sentence compound >= THRESHOLD -> pos.
 - sentence:      compound of one snippet >= 0 -> pos (sentence_polarity).
@@ -78,7 +78,7 @@ def _review_scores(reviews):
     sia = nltk_features._sia()
     out = []
     for r in reviews:
-        doc = sia.polarity_scores(r["raw"])["compound"]
+        doc = sia.polarity_scores(r["text"])["compound"]
         mean = nltk_features.sentiment_only(r["text"], "review")["compound_mean"]
         out.append({**r, "doc": doc, "mean": mean})
     return out
@@ -110,7 +110,7 @@ def build():
     tc_text = (f"Threshold check: re-choosing the cut-off on folds 1-5 (cv000-cv499, n={tc['n_dev']}) "
                f"gives {tc['best']:.2f}; on folds 6-10 (n={tc['n_held']}) that scores "
                f"{tc['held_acc']:.3f} against {tc['held_acc_at_0.1']:.3f} for 0.1.")
-    sample_ids = {r["fileid"] for r in sample}
+    cfg = dataset.load_manifest()["eval"]["movie_reviews"]
     results = []
 
     def add(rid, dataset_id, subset, method, unit, thr, ref, test, desc):
@@ -121,8 +121,9 @@ def build():
         results.append(s)
 
     for rid, subset, rows in (("reviews_sample", "sample", sample), ("reviews_full", "full", full)):
-        what = ("balanced sample of 200 reviews (100 pos, 100 neg, seed 42)" if subset == "sample"
-                else "full set of 2,000 reviews")
+        what = ((f"balanced sample of {2 * cfg['n_per_label']} reviews ({cfg['n_per_label']} pos, "
+                f"{cfg['n_per_label']} neg, seed {cfg['seed']})") if subset == "sample"
+                else f"full set of {len(full):,} reviews")
         ref = [r["label"] for r in rows]
         add(f"{rid}_document", "movie_reviews", subset, "document", "document", 0.0, ref,
             [_label(r["doc"], 0.0) for r in rows],
@@ -135,7 +136,8 @@ def build():
     add("sentence_polarity_full", "sentence_polarity", "full", "sentence", "sentence", 0.0,
         [s["label"] for s in snippets],
         [_label(sia.polarity_scores(s["text"])["compound"], 0.0) for s in snippets],
-        "VADER compound of each of the 10,662 Rotten Tomatoes snippets, positive if >= 0.")
+        f"VADER compound of each of the {len(snippets):,} Rotten Tomatoes snippets, positive if >= 0. "
+        "Labels are the critics' fresh (positive) or rotten (negative) verdicts, not star ratings.")
 
     # error examples: headline method on the sample, seeded draw
     wrong = [r for r in sample if _label(r["mean"], THRESHOLD) != r["label"]]

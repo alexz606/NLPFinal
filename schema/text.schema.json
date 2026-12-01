@@ -25,6 +25,7 @@
           "type": "integer"
         },
         "key": {
+          "minLength": 1,
           "type": "string"
         },
         "label": {
@@ -52,6 +53,7 @@
           ]
         },
         "text": {
+          "minLength": 1,
           "type": "string"
         }
       },
@@ -632,6 +634,7 @@
                 "items": {
                   "$ref": "#/$defs/count_word"
                 },
+                "maxItems": 5,
                 "minItems": 1,
                 "type": "array"
               },
@@ -692,10 +695,10 @@
           "type": "object"
         },
         "model": {
-          "type": "string"
+          "const": "en_core_web_sm"
         },
         "model_version": {
-          "type": "string"
+          "const": "3.8.0"
         },
         "noun_phrases": {
           "items": {

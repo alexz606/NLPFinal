@@ -2,7 +2,7 @@
 // Owner: pyodide-engineer. Protocol: docs/plan.md section 5.
 //
 // Exports:
-//   MAX_CHARS, KINDS, UNSUPPORTED_MESSAGE
+//   MAX_CHARS, KINDS, UNSUPPORTED_MESSAGE   (MAX_CHARS counts Unicode code points: [...text].length)
 //   isSupported(): boolean
 //   warmUp(onProgress?) -> Promise<versions>        versions = {pyodide, python, nltk}
 //   analyzeText(text, kind, onProgress?) -> Promise<liveResult>
@@ -130,9 +130,10 @@ export function analyzeText(text, kind, onProgress) {
   if (typeof text !== "string" || text.trim() === "") {
     return Promise.reject(codedError("empty", "Please enter some text to analyze."));
   }
-  if (text.length > MAX_CHARS) {
+  const nChars = [...text].length; // code points, the same unit as Python len()
+  if (nChars > MAX_CHARS) {
     return Promise.reject(
-      codedError("too_long", `Text is ${text.length.toLocaleString()} characters; the limit is ${MAX_CHARS.toLocaleString()}.`),
+      codedError("too_long", `Text is ${nChars.toLocaleString()} characters; the limit is ${MAX_CHARS.toLocaleString()}.`),
     );
   }
   if (!KINDS.includes(kind)) {

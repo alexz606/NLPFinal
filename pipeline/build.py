@@ -29,6 +29,8 @@ BUDGET_INDEX = 100 * 1024
 BUDGET_TEXT = 80 * 1024
 BUDGET_TOTAL = 5 * 1024 * 1024
 
+SPACY_BATCH_SIZE = 64
+
 SOURCE_DROP = ("type", "corpus", "fileid", "path")
 
 
@@ -89,13 +91,20 @@ def public_source(source: dict) -> dict:
     return s
 
 
-def build_text(entry: dict, nlp, nltk_features, spacy_features, doc=None) -> dict:
-    """One ``texts/<id>.json`` object."""
-    r = nltk_features.analyze(entry["text"], entry["kind"])
-    if doc is None:
-        doc = nlp(r["text"])
+def build_text(entry: dict, doc, r: dict, nltk_features, spacy_features) -> dict:
+    """One ``texts/<id>.json`` object.
+
+    ``r`` is the single ``nltk_features.analyze`` result for this text and ``doc`` the spaCy
+    Doc of ``r["text"]``; offsets are only valid when both saw the same string.
+    """
+    if doc.text != r["text"]:
+        raise BuildError(f"{entry['id']}: spaCy doc text differs from the NLTK-normalised text")
     r["nltk"]["lemma_richness"] = nltk_features.lemma_richness(spacy_features.lemmas(doc))
     sp = spacy_features.extract(doc, r["sections"])
+    want = [s["index"] for s in r["sections"]]
+    got = [s["index"] for s in sp["sections"]]
+    if got != want:
+        raise BuildError(f"{entry['id']}: spacy.sections indexes {got} != sections indexes {want}")
     return {
         "schema_version": SCHEMA_VERSION,
         "id": entry["id"], "group": entry["group"], "kind": entry["kind"],
@@ -142,12 +151,12 @@ def build(out_dir: Path, manifest_path: str = "data/corpus.json", only: str | No
 
     nlp = spacy_features.load_nlp()
     # NLTK first (it fixes the normalised text), then spaCy in one batched pass.
-    normed = [nltk_features.analyze(e["text"], e["kind"])["text"] for e in library]
-    docs = list(nlp.pipe(normed, batch_size=8))
+    results = [nltk_features.analyze(e["text"], e["kind"]) for e in library]
+    docs = list(nlp.pipe([r["text"] for r in results], batch_size=SPACY_BATCH_SIZE))
 
     texts = []
-    for entry, doc in zip(library, docs):
-        t = build_text(entry, nlp, nltk_features, spacy_features, doc=doc)
+    for entry, r, doc in zip(library, results, docs):
+        t = build_text(entry, doc, r, nltk_features, spacy_features)
         validate(validators["text"], t, f"texts/{t['id']}.json")
         texts.append(t)
 
@@ -208,7 +217,7 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
     try:
         build(Path(args.out), args.manifest, args.only)
-    except (BuildError, ValueError, OSError, KeyError) as exc:
+    except (BuildError, RuntimeError, ValueError, OSError, KeyError) as exc:
         print(f"build failed: {exc}", file=sys.stderr)
         return 1
     return 0

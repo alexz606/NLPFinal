@@ -41,13 +41,51 @@ def test_deterministic(built, tmp_path):
 def test_index_matches_texts(built):
     idx = json.loads((built / "index.json").read_text())
     ids = [t["id"] for t in idx["texts"]]
-    assert ids == [p.stem for p in sorted((built / "texts").glob("*.json"))] or set(ids) == {
-        p.stem for p in (built / "texts").glob("*.json")}
+    assert ids == sorted(ids)
+    assert ids == [p.stem for p in sorted((built / "texts").glob("*.json"))]
     for row in idx["texts"]:
         t = json.loads((built / "texts" / f"{row['id']}.json").read_text())
         assert row["n_sections"] == len(t["sections"])
         assert t["nltk"]["lemma_richness"] is not None
-        assert row["n_entities"] <= 90
+        ent = t["spacy"]["entities"]
+        assert row["n_entities"] == len({(g, e["key"]) for g in ent for e in ent[g]})
+
+
+def test_spacy_block(built):
+    info = json.loads((built / "build_info.json").read_text())
+    for p in sorted((built / "texts").glob("*.json")):
+        t = json.loads(p.read_text())
+        sp = t["spacy"]
+        assert sp["model"] == "en_core_web_sm"
+        assert sp["model_version"] == "3.8.0"
+        assert sp["spacy_version"] == info["spacy"]
+        idxs = [s["index"] for s in t["sections"]]
+        assert [s["index"] for s in sp["sections"]] == idxs
+        for g in sp["entities"].values():
+            for e in g:
+                assert e["key"] and e["text"]
+                assert set(e["sections"]) <= set(idxs)
+        for a in sp["aspects"]:
+            assert set(a["sections"]) <= set(idxs)
+
+
+def test_text_mismatch_raises():
+    class Doc:
+        text = "other"
+
+    with pytest.raises(B.BuildError):
+        B.build_text({"id": "x"}, Doc(), {"text": "this"}, None, None)
+
+
+def test_load_nlp_runtime_error_is_clean_failure(monkeypatch, tmp_path, capsys):
+    from pipeline import spacy_features
+
+    def boom():
+        raise RuntimeError("wrong model version")
+
+    monkeypatch.setattr(spacy_features, "load_nlp", boom)
+    assert B.main(["--out", str(tmp_path)]) == 1
+    assert "build failed: wrong model version" in capsys.readouterr().err
 
 
 def test_no_nan_or_timestamps(built):

@@ -117,3 +117,25 @@ def test_lyrics_sections():
     r = N.analyze("Amazing grace\nHow sweet the sound\n\nI once was lost\nBut now am found", "lyrics")
     assert [s["label"] for s in r["sections"]] == ["Stanza 1", "Stanza 2"]
     assert r["nltk"]["counts"]["n_sentences"] == 4
+
+
+def test_collocations_do_not_span_sentences():
+    t = "I watched Spielberg. Movies are fun. I watched Spielberg. Movies are long."
+    phrases = [c["phrase"] for c in N.analyze(t, "review")["nltk"]["collocations"]]
+    assert "spielberg movies" not in phrases
+    assert "watched spielberg" in phrases
+
+
+def test_too_long_opt_in():
+    t = "Great film. " * 10
+    with pytest.raises(ValueError, match="too long"):
+        N.analyze(t, "review", max_chars=20)
+    with pytest.raises(ValueError, match="too long"):
+        N.sentiment_only(t, "review", max_chars=20)
+    assert N.analyze(t, "review", max_chars=len(t)) == N.analyze(t, "review")
+
+
+def test_empty_message_exact():
+    with pytest.raises(ValueError) as e:
+        N.analyze("", "review")
+    assert str(e.value) == "empty"
