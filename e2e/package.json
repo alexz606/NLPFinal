@@ -1,0 +1,11 @@
+{
+  "name": "review-analyzer-e2e",
+  "private": true,
+  "type": "module",
+  "description": "Playwright (library) + axe tests, run with node --test against a static server of site/",
+  "scripts": { "test": "node --test --test-concurrency=1 *.test.mjs" },
+  "dependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "playwright": "1.63.0"
+  }
+}
