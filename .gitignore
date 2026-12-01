@@ -15,4 +15,4 @@ playwright-report/
 # Secrets never go in git (netlify.toml holds none)
 .env
 .env.*
-tests/pyodide/https:/
+https:/
