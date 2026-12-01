@@ -20,11 +20,16 @@ function evalPanel(ev, build) {
     el("div", { class: "panel-head" }, el("h2", { id: "eval-h", text: "How well does the tone score work?" }), badges("nltk")),
     howNote("We scored 200 movie reviews whose rating we already know and counted how often the tone verdict matched."));
   const head = ev.results.find((r) => r.id === ev.headline) || ev.results[0];
+  const hl = head.confusion.labels;
   const rowSums = head.confusion.matrix.map((row) => row.reduce((a, b) => a + b, 0));
+  const nPos = rowSums[hl.indexOf("pos")];
+  const nNeg = rowSums[hl.indexOf("neg")];
+  const balanced = rowSums.length > 1 && rowSums.every((v) => v === rowSums[0]);
+  const chance = Math.round(100 / hl.length);
   p.append(
     el("p", { class: "headline" }, el("strong", { class: "big", text: `About ${Math.round(head.accuracy * 100)}% right` }),
-      ` on ${int(head.n)} movie reviews (${rowSums[1]} positive, ${rowSums[0]} negative)`),
-    el("p", { text: rowSums[0] === rowSums[1] ? `Guessing at random would score 50%.` : "Guessing would score about 50%." }));
+      ` on ${int(head.n)} movie reviews (${int(nPos)} positive, ${int(nNeg)} negative)`),
+    balanced ? el("p", { text: `Guessing at random would score ${chance}%.` }) : null);
 
   const tbody = el("tbody");
   for (const r of ev.results) {
@@ -36,13 +41,13 @@ function evalPanel(ev, build) {
       el("td", { class: "num", text: signed(r.threshold) }),
       el("td", { class: "num" }, isHead ? el("strong", { text: pct1(r.accuracy) }) : pct1(r.accuracy))));
   }
-  const th = (t, tipText) => el("th", { scope: "col" }, tipText ? el("span", { class: "label-tip" }, t, tip(t, tipText)) : t);
+  const th = (t, tipText, name) => el("th", { scope: "col" }, tipText ? el("span", { class: "label-tip" }, t, tip(name || t, tipText)) : t);
   p.append(el("div", { class: "table-scroll", role: "region", tabindex: "0", "aria-label": "Test results table" },
     el("table", { class: "data-table", testid: "eval-table" },
-      el("caption", { text: "How often the tone verdict matches the reviewer's rating" }),
+      el("caption", { text: "How often the tone verdict matches the reviewer's rating. Accuracy is rounded to one decimal; the headline above is rounded to a whole number." }),
       el("thead", {}, el("tr", {}, th("Test"), th("Texts checked"), th("How the tone is turned into a verdict"),
         th("Cut-off", "Scores at or above this count as positive; below it, negative."),
-        th("Accuracy", "How often the tone verdict matches the reviewer's own rating. Guessing would score about 50%."))),
+        th("Accuracy", balanced ? `How often the tone verdict matches the reviewer's own rating. Guessing at random would score ${chance}%.` : "How often the tone verdict matches the reviewer's own rating."))),
       tbody)));
 
   // precision and recall
@@ -58,9 +63,9 @@ function evalPanel(ev, build) {
     el("div", { class: "table-scroll", role: "region", tabindex: "0", "aria-label": "Precision and recall table" },
       el("table", { class: "data-table" }, el("caption", { class: "sr-only", text: "Precision, recall and balance per verdict" }),
         el("thead", {}, el("tr", {}, th("Test"), th("Verdict"),
-          th("Of those called this, how many were right", "Precision: of the reviews we called positive, the share that really were."),
-          th("Of the real ones, how many we found", "Recall: of the reviews that really were positive, the share we caught."),
-          th("Balance of both", "F1: one number that is low if either of the two above is low."))),
+          th("Of those called this, how many were right", "Precision: of the reviews we called positive, the share that really were.", "precision"),
+          th("Of the real ones, how many we found", "Recall: of the reviews that really were positive, the share we caught.", "recall"),
+          th("Balance of both", "F1: one number that is low if either of the two above is low.", "the balance of precision and recall"))),
         el("tbody", {}, prRows)))));
   p.append(el("details", { class: "numbers" }, el("summary", { text: "Notes on each test" }),
     el("ul", {}, ev.results.map((r) => el("li", {}, el("strong", { text: `${testName(r)}: ` }), r.description)))));
@@ -81,7 +86,7 @@ function evalPanel(ev, build) {
     clear(cmHost).append(el("div", { class: "table-scroll" }, el("table", { class: "data-table cm", testid: "confusion-matrix" },
       el("caption", { text: `Right and wrong answers: ${testName(r)}` }),
       el("thead", {}, el("tr", {}, el("th", { scope: "col", class: "sr-only", text: "Actual rating" }), ...labels.map((l) => el("th", { scope: "col", text: `Predicted ${LABEL_WORD[l] || l}` })))),
-      el("tbody", {}, labels.map((l, i) => el("tr", {}, el("th", { scope: "row", text: `Actually ${LABEL_WORD[l] || l} (${int(sums[i])} ${noun})` }), cell(i, 0), cell(i, 1)))))),
+      el("tbody", {}, labels.map((l, i) => el("tr", {}, el("th", { scope: "row", text: `Actually ${LABEL_WORD[l] || l} (${int(sums[i])} ${noun})` }), ...labels.map((_, j) => cell(i, j))))))),
       el("p", { class: "muted", text: `Correct answers are on the diagonal (${m.map((row, i) => row[i]).join(" + ")} = ${int(diag)} of ${int(total)}).` }));
   }
   sel.addEventListener("change", drawMatrix);
@@ -94,7 +99,7 @@ function evalPanel(ev, build) {
     p.append(el("h3", { text: "Where it gets it wrong" }),
       el("ul", { class: "errors" }, ev.errors.slice(0, 8).map((e) =>
         el("li", {}, `Reviewer said ${LABEL_WORD[e.gold] || e.gold}, tool said ${LABEL_WORD[e.predicted] || e.predicted} (score ${signed(e.score)})`,
-          el("blockquote", { text: e.snippet })))));
+          el("blockquote", { text: [...String(e.snippet)].slice(0, 200).join("") })))));
   }
   return p;
 }

@@ -110,27 +110,26 @@ def _clean(text: str) -> str:
 
 
 def _strip_brackets(text: str) -> str:
-    """Cut an entity span at its first unbalanced bracket."""
-    depth, out = 0, []
-    for ch in text:
+    """Cut an entity span at its first unbalanced bracket.  An unbalanced
+    closer ends the span; an unbalanced opener keeps the part before it."""
+    stack = []
+    for i, ch in enumerate(text):
         if ch in "([{":
-            depth += 1
+            stack.append(i)
         elif ch in ")]}":
-            if depth == 0:
-                break                      # unbalanced closer: drop it and the rest
-            depth -= 1
-        out.append(ch)
-    if depth:                              # unbalanced opener: keep the part before it
-        cut = re.search(r"[(\[{]", "".join(out))
-        head = "".join(out)[:cut.start()] if cut else "".join(out)
-        out = list((head if head.strip() else "".join(out)[cut.start() + 1:]) if cut else head)
-    return "".join(out)
+            if not stack:
+                return text[:i]
+            stack.pop()
+    if stack:
+        head = text[:stack[0]]
+        return head if head.strip() else text[stack[0] + 1:]
+    return text
 
 
 def _clean_entity(text: str) -> str:
+    """Whitespace-normalised span without possessive 's / s' or stray brackets."""
     text = _strip_brackets(_clean(text))
-    text = re.sub(r"[\u2019']s?$", "", text) if re.search(r"[\u2019']s?$", text) else text
-    return _clean(text)
+    return _clean(re.sub(r"(?:['\u2019]s|['\u2019])$", "", text.strip()))
 
 
 def _rank(items, key_fn):
@@ -145,31 +144,41 @@ def _top(counter: Counter) -> str:
 # --------------------------------------------------------------- entities
 def _entities(doc, find):
     agg = {}
-    per_section = defaultdict(Counter)
+    mentions = []                      # (key, section) of every kept mention
     for ent in doc.ents:
-        group = GROUPS.get(ent.label_)
-        if group is None:
+        if ent.label_ not in GROUPS:
             continue
-        text = _clean(ent.text)
+        text = _clean_entity(ent.text)
         key = _norm_key(text)
         if len(key) < 2 or not any(c.isalpha() for c in key) or key in ENTITY_BLOCKLIST:
             continue
+        label = ent.label_
+        if label == "GPE":
+            key = KEY_ALIASES.get(key, key)
+            if key == "united states":
+                text = "United States"
+        label = LABEL_OVERRIDES.get(key, label) if " " not in key else label
         sec = find(ent.start_char)
         a = agg.setdefault(key, {"texts": Counter(), "labels": Counter(),
                                  "count": 0, "sections": set(), "ruler": False})
         a["texts"][re.sub(r"^[Tt]he ", "", text)] += 1
-        a["labels"][ent.label_] += 1
+        a["labels"][label] += 1
         a["count"] += 1
         a["ruler"] = a["ruler"] or bool(ent.ent_id_)
+        mentions.append((key, sec))
         if sec is not None:
             a["sections"].add(sec)
-        per_section[sec][group] += 1
     result = {"people": [], "places": [], "groups": []}
+    winner = {}
     for key, a in agg.items():
-        label = _top(a["labels"])
+        label = winner[key] = _top(a["labels"])
         result[GROUPS[label]].append({
             "key": key, "text": _top(a["texts"]), "label": label, "count": a["count"],
             "sections": sorted(a["sections"]), "source": "ruler" if a["ruler"] else "model"})
+    # per-section counts use the key's winning label, so they agree with the lists
+    per_section = defaultdict(Counter)
+    for key, sec in mentions:
+        per_section[sec][GROUPS[winner[key]]] += 1
     for g in result:
         result[g] = _rank(result[g], lambda x: x["key"])[:CAPS["entities"]]
     return result, per_section
@@ -185,12 +194,13 @@ def _chunk_tokens(chunk):
     return toks
 
 
-def _noun_phrases(doc, find):
+def _noun_phrases(chunks, find):
     counts, secs = Counter(), defaultdict(set)
     per_section = Counter()
-    for chunk in doc.noun_chunks:
+    for chunk in chunks:
         root = chunk.root
-        if root.pos_ == "PRON" or root.is_stop or not root.is_alpha:
+        if (root.pos_ == "PRON" or root.is_stop or not root.is_alpha
+                or not root.tag_.startswith("NN")):
             continue
         toks = _chunk_tokens(chunk)
         if not toks or root.i < toks[0].i:
@@ -208,8 +218,14 @@ def _noun_phrases(doc, find):
 
 
 # ---------------------------------------------------------------- aspects
+MODIFIER_VERB_STOPLIST = {"name", "call", "give"}
+
+
 def _is_modifier(tok) -> bool:
     if tok.is_stop or not tok.is_alpha or tok.like_num:
+        return False
+    if tok.pos_ == "VERB" and (tok.lemma_.lower() in MODIFIER_VERB_STOPLIST
+                               or any(c.dep_ in ("dobj", "oprd") for c in tok.children)):
         return False
     return tok.pos_ == "ADJ" or (tok.pos_ == "VERB" and tok.tag_ in ("VBG", "VBN"))
 
@@ -224,7 +240,8 @@ def _modifiers(root) -> list:
     return mods
 
 
-def _aspects(doc, find):
+def _aspects(doc, chunks, find):
+    ent_tokens = {t.i for e in doc.ents for t in e}
     mods = defaultdict(Counter)
     secs = defaultdict(set)
 
@@ -240,9 +257,9 @@ def _aspects(doc, find):
             if sec is not None:
                 secs[aspect].add(sec)
 
-    for chunk in doc.noun_chunks:
+    for chunk in chunks:
         root = chunk.root
-        if root.pos_ in ("NOUN", "PROPN"):
+        if root.pos_ == "NOUN" or (root.pos_ == "PROPN" and root.i not in ent_tokens):
             words = _modifiers(root)
             if words:
                 add(root, words, chunk.start_char)
@@ -268,9 +285,10 @@ def extract(doc, sections: list[dict]) -> dict:
     """The ``spacy`` block of the JSON contract. ``doc`` must be built from the
     same normalised text the ``sections`` offsets index into."""
     find = _section_finder(sections)
+    chunks = list(doc.noun_chunks)
     entities, ent_by_sec = _entities(doc, find)
-    phrases, np_by_sec = _noun_phrases(doc, find)
-    aspects = _aspects(doc, find)
+    phrases, np_by_sec = _noun_phrases(chunks, find)
+    aspects = _aspects(doc, chunks, find)
     return {
         "spacy_version": spacy.__version__,
         "model": MODEL_NAME,
