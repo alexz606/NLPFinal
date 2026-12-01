@@ -18,6 +18,7 @@ These docs give the agent team the background it needs before building. Research
 | 2 | [02-spacy.md](02-spacy.md) | What spaCy does best here: NER (people/places), noun chunks, lemmas, dependency parsing, displaCy. Includes quirks on historical text and why spaCy can't run in the browser. |
 | 3 | [03-datasets.md](03-datasets.md) | The free public **review dataset** for evaluating sentiment (NLTK `movie_reviews` + `sentence_polarity`, with IMDB 50k as an option), and where to get **public-domain speeches and lyrics** legally. |
 | 4 | [04-netlify-deployment.md](04-netlify-deployment.md) | Exactly what Netlify can and cannot run (build-time Python ✅, Functions = JS/TS/Go only ❌ Python, Edge = Deno, Pyodide = NLTK ✅ / spaCy ❌). Recommended architecture, `netlify.toml`, `requirements.txt`, and the JSON contract. |
+| 5 | [expert-roster.md](expert-roster.md) | The 12 agents needed to design, build, test and deploy the app (including the required NLTK and spaCy experts, an orchestrator and a meta agent), and the skills each one needs and shares. |
 
 ## Key decisions (TL;DR)
 
