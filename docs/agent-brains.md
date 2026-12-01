@@ -1,9 +1,9 @@
 # Agent brains: names, models and personalities
 
-The 12 agents from [expert-roster.md](expert-roster.md), built as Claude Code project subagents in `.claude/agents/`. Each one:
+The 12 agents of the **Speech & Lyrics Analyzer** team (from [expert-roster.md](expert-roster.md)), built as Claude Code project subagents in `.claude/agents/`. Each one:
 - preloads its skills from `.claude/skills/` (the `skills:` field injects the full skill text at startup),
-- is told to **read `knowledge/<agent>/INDEX.md` and the relevant notes before answering** (official-doc notes with source links),
-- keeps project-scoped memory in `.claude/agent-memory/<agent>/`.
+- is told to **read `knowledge/<agent>/INDEX.md` and the relevant notes before answering** (official-doc notes with source links), plus `CLAUDE.md` and the contract [`docs/plan.md`](plan.md) (the plan wins over a stale note),
+- keeps project-scoped memory in `.claude/agent-memory/<agent>/` (on read-only tasks it lists **Memory to save** in its handoff instead).
 
 ## The team
 
@@ -56,3 +56,29 @@ These shared skills are where a misunderstanding would spread. Their rules live 
 claude --agent orchestrator          # run a session as Olive, who delegates to the others
 ```
 Or, in any session: "Use the nltk-expert subagent to ...", or `@"spacy-expert (agent)" ...`. See `knowledge/orchestrator/claude-code-delegation.md`.
+
+## Team audit after the first build (meta-agent, 2026-12-01)
+
+Sources: [`plan.md`](plan.md), [`reviews/`](reviews/), `.claude/agent-memory/`, the code under `pipeline/`, `schema/`, `site/`. Lessons: [`knowledge/meta-agent/lessons-first-build.md`](../knowledge/meta-agent/lessons-first-build.md).
+
+**What changed in the team files**
+- All 12 agent prompts: app name, job and deliverables now name the real files from `docs/plan.md` §2 (e.g. `site/data/texts/<id>.json`, `pipeline/entity_patterns.jsonl`, `docs/design/ui-spec.md`, `site/content/*.json`). Names, models, tools and skills lists are unchanged.
+- Ownership fixes in prompts: `pipeline/sections.py` moved from dataset-curator to **nltk-expert** (curator reviews it); `tests/pyodide/parity.mjs` belongs to QA, not pyodide-engineer; `eval.json` belongs to evaluation-docs-analyst via `pipeline.evaluate`, not the build.
+- Two lines added to every prompt: "`docs/plan.md` wins over a stale note; name it in your handoff", and the **Memory to save** fallback for read-only tasks.
+- Skills: contract, budgets, build command, Python 3.13, collocations per sentence, `warmUp()` on the Analyze view, Node `packageCacheDir`, e2e on the Playwright library with `node --test`, new library/eval facts. Skill names are unchanged (`review-datasets` now covers the whole library and the evaluation data).
+- Knowledge: all folders except `knowledge/netlify-deploy-engineer/` (its owner updates it). New notes: `knowledge/dataset-curator/library.md`, `knowledge/meta-agent/lessons-first-build.md`.
+
+**Handoffs and role checks**
+| Interface | Producer → consumers | Status |
+|---|---|---|
+| `sections.split(text, kind)` | nltk-expert → spacy-expert, build, pyodide | Owner fixed in prompts and skills |
+| `nltk_features.analyze(text, kind, max_chars=None)` | nltk-expert → build, evaluation (`sentiment_only`), pyodide | Matches code |
+| `spacy_features.extract(doc, sections)` | spacy-expert → build | Matches code; review B1 (bare `Union` pattern) open with the owner |
+| `site/data` JSON + schema | build → frontend, QA, pyodide (live shape) | Matches code |
+| Worker protocol + client | pyodide → frontend, QA | Matches code |
+| `data-testid` contract | frontend → QA | In plan §6; referenced from frontend and QA notes |
+
+**Open gaps for the lead**
+- `docs/expert-roster.md` still describes a review-only app (`reviews/<id>.json`, Python 3.12, IMDB). Outside this task's file list; regenerate or edit it next.
+- CLAUDE.md is being updated by the lead; skills and notes now assume Python 3.13, `analyze(text, kind)` and `split(text, kind)`.
+- `.claude/skills/netlify-static-hosting-headers` does not mention the deliberate "no custom cache on `/py/*`" decision; netlify-deploy-engineer should confirm it alongside their knowledge update.
