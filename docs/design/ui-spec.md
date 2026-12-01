@@ -373,36 +373,40 @@ are NOT drawn separately; instead one combined panel closes the results:
 
 `<h1>`: "About the model". Data: `site/content/about.json` + `eval.json` (+ `build_info.json` for versions).
 
+**Every figure in the wireframe below is a placeholder of the form `‹…›`. The real values come only from `site/data/eval.json`** (as of this writing the headline is the 200-review sample with accuracy 0.660, so the page reads "About 66% right"; the test fixture in `tests/fixtures/site_data/` has different numbers on purpose). Do not copy any number from this wireframe into code, copy or tests.
+
+**Placement.** The eval panel ("How well does the tone score work?") is inserted **after the `about.json` section whose `id` is `"evaluation"`**; if no such section exists (or `about.json` failed to load) it is appended after all prose sections, and the eval error state shows there. The reader gets the explanation first, then the numbers.
+
 ```
 About the model
 (about.json sections: heading + paragraphs, in order; plain-language)
-
+  ... section id "evaluation" ...
 How well does the tone score work?              [NLTK]
-Headline: "About 68% right" (from eval.headline accuracy) · "on 200 movie reviews (100 positive, 100 negative)"
-Plain reading: "Guessing at random would score 50%." (balanced sample)
+Headline: "About ‹headline accuracy, whole %›% right" · "on ‹n› movie reviews (‹n_pos› positive, ‹n_neg› negative)"
+Plain reading: "Guessing at random would score ‹chance, whole %›%." (only when the sample is balanced; else omit)
 
-Test results  (eval-table)
+Test results  (eval-table)   caption: "... Accuracy is rounded to one decimal; the headline above is rounded to a whole number."
 | Test | Texts checked | How the tone is turned into a verdict | Cut-off | Accuracy |
-| 200 sample reviews, whole-review score   | 200  | ... | 0.00 | 63.5% |
-| 200 sample reviews, sentence average (what this app shows) | 200 | ... | +0.10 | 67.5% |   <- headline row, marked "This app" in text, bold
-| 2,000 reviews, ...
-| 10,662 snippets, ...
+| ‹description› (whole-review score) | ‹n› | ... | ‹threshold› | ‹accuracy %, 1 dp› |
+| ‹description› (sentence average; "This app", bold)  | ‹n› | ... | ‹threshold› | ‹accuracy %, 1 dp› |   <- the row where `headline` is true
+| ... one row per `results[]` entry
 ▸ Show precision and recall (second table)
 
-Confusion matrix  (confusion-matrix)        Which test?  [select, default headline]
+Confusion matrix  (confusion-matrix)        Which test?  [select, default headline]   (confusion-select)
 |                      | Predicted negative | Predicted positive |
-| Actually negative    | 59 (of 100)        | 41                 |
-| Actually positive    | 24                 | 76 (of 100)        |
-caption: "Correct answers are on the diagonal (59 + 76 = 135 of 200)."
+| Actually negative    | ‹TN› (of ‹n_neg›)  | ‹FP›               |
+| Actually positive    | ‹FN›               | ‹TP› (of ‹n_pos›)  |
+caption (generated): "Correct answers are on the diagonal (‹matrix[0][0]› + ‹matrix[1][1]› = ‹sum› of ‹n›)."
 
 Where it gets it wrong (up to 8 snippets)   gold / predicted / score / first 200 characters
 Tools and versions (from build_info.json): NLTK, spaCy + model, Pyodide, Chart.js
 ```
 
-- Never hard-code numbers: every figure comes from `eval.json`. Percentages: `accuracy` × 100, 1 decimal ("67.5%"); in prose use "about 68%".
+- Never hard-code numbers: every figure comes from `eval.json`. Percentages: `accuracy` × 100, 1 decimal in the table (for 0.660: "66.0%"); in prose the headline is rounded to a whole number ("about 66%"). The table caption says so ("rounded to one decimal; the headline is rounded to a whole number") so readers see why "about 66%" and "66.0%" are the same figure.
+- The diagonal sum in the matrix caption is generated: `labels` order is read from `confusion.labels` (do not assume `[neg, pos]`); the sum is the two diagonal cells and `n` is the matrix total.
 - `eval-table`: real `<table>` with `<caption>` "How often the tone verdict matches the reviewer's rating", `<th scope>` on rows and columns. The headline row has text "This app" in the first cell (not color only) and `<strong>`.
 - Row text from `results[].description` + `unit`, with `method` mapped: `document` → "Whole review scored in one go", `sentence_mean` → "Each sentence scored, then averaged (what this app shows)", `sentence` → "One short snippet at a time".
-- `confusion-matrix`: plain `<table>` (no heatmap, per knowledge), `<th scope="row/col">`; the two diagonal cells have a small text tag "correct" under the number. Row headers say "Actually …" and column headers "Predicted …" so the axes are unmistakable. `<select>` "Which test?" lists `results[]` (default `headline`).
+- `confusion-matrix`: plain `<table>` (no heatmap, per knowledge), `<th scope="row/col">`; the two diagonal cells have a small text tag "correct" under the number. Row headers say "Actually …" and column headers "Predicted …" so the axes are unmistakable. `<select>` "Which test?" (`confusion-select`) lists `results[]` (default: the `headline` result).
 - Errors list: each `<li>` shows "Reviewer said negative, tool said positive (score +0.21)" then the snippet in a `<blockquote>` via `textContent`.
 - Versions line is small print.
 - States: loading, error in section 8. If `eval.json` is missing, the About text still renders and the eval area shows the error state.
@@ -422,12 +426,12 @@ Container (resources-list):
 ```
 
 - All links `https://`. Link text is the label (never "click here"); the note follows in `--ink-muted`.
-- Also pin the three project links at the top: repository, guide, deploy section (these come from `resources.json`; do not hard-code).
+- Also pin the two project links at the top: repository and guide (they come from `resources.json`; do not hard-code; the footer holds the same two).
 - States: loading / error (section 8). Empty `groups` → "No resources listed yet."
 
 ### 5.6 Not found (any other hash)
 
-`<h1>` "Page not found" with `data-testid="not-found"` container: "We couldn't find that page. Go to the Library." (link to `#/`). Same container is used for an unknown `#/text/<id>` with the message "We don't have a text called "<id>" (id inserted with `textContent`). Go to the Library."
+`<h1>` "Page not found" with `data-testid="not-found"` container: "We couldn't find that page. Go to the Library." (link to `#/`). Same container is used for an unknown `#/text/<id>` with the message `We don't have a text called "<id>".` (id inserted with `textContent`, closing quote included) followed by "Go to the Library."
 
 ---
 
