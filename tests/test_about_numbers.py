@@ -39,7 +39,7 @@ def by_id(ev):
 
 
 def interval(r):
-    m = re.search(r"95% interval ([\d.]+) to ([\d.]+)", r["description"])
+    m = re.search(r"95% interval (\d\.\d{3}) to (\d\.\d{3})", r["description"])
     assert m, r["id"]
     return m.group(1), m.group(2)
 
@@ -89,7 +89,7 @@ def test_headline_per_label_recall_and_error_counts(ev, about_text):
 
 def test_threshold_check_numbers_match_eval_descriptions(ev, about_text):
     desc = by_id(ev)["reviews_full_sentence_mean"]["description"]
-    m = re.search(r"gives ([\d.]+); on folds 6-10 \(n=\d+\) that scores ([\d.]+) against ([\d.]+) for ([\d.]+)", desc)
+    m = re.search(r"gives (\d\.\d+); on folds 6-10 \(n=\d+\) that scores (\d\.\d{3}) against (\d\.\d{3}) for (\d\.\d+)", desc)
     assert m, "threshold-check sentence missing from eval.json"
     for v in m.groups():
         assert v in about_text, f"threshold-check number {v} not in about.json"

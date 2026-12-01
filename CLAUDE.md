@@ -56,7 +56,7 @@ Or in any session: "Use the spacy-expert subagent to ..." / `@"qa-test-engineer 
 |---|---|---|
 | `schema/*.schema.json` (data contract) | build-pipeline-engineer | frontend, pyodide, qa |
 | `sections.split(text, kind) -> list` | nltk-expert | nltk, spacy, build, pyodide |
-| `nltk_features.analyze(text, kind, max_chars=None) -> dict`, `sentiment_only(text, kind)`, `lemma_richness(lemmas)` | nltk-expert | build, evaluate, pyodide, qa |
+| `nltk_features.analyze(text, kind, max_chars=None) -> dict`, `sentiment_only(text, kind, max_chars=None)`, `lemma_richness(lemmas)` | nltk-expert | build, evaluate, pyodide, qa |
 | `spacy_features.load_nlp()`, `lemmas(doc)`, `extract(doc, sections) -> dict` | spacy-expert | build |
 | `dataset.load_library()`, `eval_reviews()`, `eval_sentences()` | dataset-curator | build, evaluate |
 | Worker messages `{id, type, ...}`, `pyodide-client.js` API | pyodide-engineer | frontend |

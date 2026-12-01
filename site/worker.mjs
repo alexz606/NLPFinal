@@ -86,7 +86,7 @@ def _versions():
 # and missing data fails during init, not during the user's first request. Every kind, with a
 # one-block text (equal_chunks rule) and a two-block text (paragraphs / stanzas rule).
 for _kind in ("speech", "lyrics", "review"):
-    for _text in ("Ready to go. This works well.", "Ready to go.\nThis works well.\n\nIt doesn't hurt. Nice!"):
+    for _text in ("Ready to go. This works well.", "Ready to go.\\nThis works well.\\n\\nIt doesn't hurt. Nice!"):
         _analyze(_text, _kind, max_chars=MAX_CHARS)
 `;
 

@@ -18,7 +18,7 @@ def imports(path):
             for a in node.names:
                 yield a.name.split(".")[0], None, node.lineno
         elif isinstance(node, ast.ImportFrom):
-            yield (node.module or "").split(".")[0], node, node.lineno
+            yield (node.module or "").split(".")[0] if not node.level else "", node, node.lineno
 
 
 @pytest.mark.parametrize("name", ["nltk_features", "sections"])
@@ -39,4 +39,4 @@ def test_import_checker_catches_violations(tmp_path):
     f = tmp_path / "m.py"
     f.write_text("import numpy\nimport regex as re\nfrom spacy import x\nimport json\nfrom . import sections\n")
     tops = [t for t, _, _ in imports(f)]
-    assert [t for t in tops if t not in ALLOWED_TOP] == ["numpy", "regex", "spacy"]
+    assert [t for t in tops if t and t not in ALLOWED_TOP] == ["numpy", "regex", "spacy"]

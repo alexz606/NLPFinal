@@ -1,21 +1,7 @@
-{"label": "GPE", "pattern": [{"ORTH": "Union"}], "id": "union"}
+{"label": "GPE", "pattern": [{"LOWER": "the"}, {"ORTH": "Union"}], "id": "the-union"}
 {"label": "GPE", "pattern": [{"ORTH": "United"}, {"ORTH": "States"}], "id": "united-states"}
-{"label": "GPE", "pattern": [{"ORTH": "United"}, {"ORTH": "States"}, {"ORTH": "of"}, {"ORTH": "America"}], "id": "united-states-of-america"}
-{"label": "ORG", "pattern": [{"ORTH": "United"}, {"ORTH": "Nations"}], "id": "united-nations"}
-{"label": "ORG", "pattern": [{"ORTH": "House"}, {"ORTH": "of"}, {"ORTH": "Representatives"}], "id": "house-of-representatives"}
-{"label": "ORG", "pattern": [{"ORTH": "Senate"}], "id": "senate"}
-{"label": "ORG", "pattern": [{"ORTH": "Congress"}], "id": "congress"}
-{"label": "GPE", "pattern": [{"ORTH": "America"}], "id": "america"}
-{"label": "NORP", "pattern": [{"ORTH": "Americans"}], "id": "americans"}
-{"label": "NORP", "pattern": [{"ORTH": "American"}], "id": "american"}
-{"label": "LOC", "pattern": [{"ORTH": "Americas"}], "id": "americas"}
-{"label": "NORP", "pattern": [{"ORTH": "Communists"}], "id": "communists"}
-{"label": "GPE", "pattern": [{"ORTH": "Concord"}], "id": "concord"}
-{"label": "GPE", "pattern": [{"ORTH": "Gettysburg"}], "id": "gettysburg"}
-{"label": "GPE", "pattern": [{"ORTH": "Normandy"}], "id": "normandy"}
 {"label": "GPE", "pattern": [{"ORTH": "Khe"}, {"ORTH": "Sahn"}], "id": "khe-sahn"}
-{"label": "GPE", "pattern": [{"ORTH": "Khe"}, {"ORTH": "Sanh"}], "id": "khe-sanh"}
+{"label": "GPE", "pattern": [{"ORTH": "Normandy"}], "id": "normandy"}
 {"label": "PERSON", "pattern": [{"ORTH": "God"}], "id": "god"}
-{"label": "PERSON", "pattern": [{"ORTH": "Lord"}], "id": "lord"}
-{"label": "LOC", "pattern": [{"ORTH": "Earth"}], "id": "earth"}
-{"label": "LOC", "pattern": [{"ORTH": "West"}], "id": "west"}
+{"label": "PERSON", "pattern": [{"LOWER": "the"}, {"ORTH": "Lord"}], "id": "the-lord"}
+{"label": "PERSON", "pattern": [{"LOWER": "reese"}, {"LOWER": "witherspoon"}], "id": "reese-witherspoon"}
