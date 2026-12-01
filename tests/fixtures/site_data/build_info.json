@@ -1,0 +1,11 @@
+{
+  "chartjs": "4.6.1",
+  "git_sha": "unknown",
+  "model": "en_core_web_sm 3.8.0",
+  "n_texts": 13,
+  "nltk": "3.9.4",
+  "pyodide": "314.0.8",
+  "python": "3.13.18",
+  "schema_version": "1.0.0",
+  "spacy": "3.8.18"
+}

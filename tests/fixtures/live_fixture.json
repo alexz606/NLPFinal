@@ -1,0 +1,305 @@
+{
+  "author": null,
+  "group": "live",
+  "id": "live",
+  "kind": "speech",
+  "label": null,
+  "nltk": {
+    "collocations": [],
+    "counts": {
+      "n_sentences": 6,
+      "n_types": 35,
+      "n_words": 43
+    },
+    "lemma_richness": null,
+    "nltk_version": "3.9.4",
+    "richness": {
+      "overall": {
+        "hapax_ratio": 0.829,
+        "mattr": 0.814,
+        "mattr_window": 43,
+        "n_types": 35,
+        "n_words": 43,
+        "root_ttr": 5.337,
+        "ttr": 0.814
+      },
+      "sections": [
+        {
+          "hapax_ratio": 0.737,
+          "index": 0,
+          "mattr": 0.76,
+          "mattr_window": 25,
+          "n_types": 19,
+          "n_words": 25,
+          "root_ttr": 3.8,
+          "ttr": 0.76
+        },
+        {
+          "hapax_ratio": 1.0,
+          "index": 1,
+          "mattr": 1.0,
+          "mattr_window": 18,
+          "n_types": 18,
+          "n_words": 18,
+          "root_ttr": 4.243,
+          "ttr": 1.0
+        }
+      ]
+    },
+    "section_top_words": [
+      {
+        "index": 0,
+        "words": [
+          {
+            "count": 1,
+            "word": "afraid"
+          },
+          {
+            "count": 1,
+            "word": "friends"
+          },
+          {
+            "count": 1,
+            "word": "gather"
+          },
+          {
+            "count": 1,
+            "word": "hard"
+          },
+          {
+            "count": 1,
+            "word": "hope"
+          }
+        ]
+      },
+      {
+        "index": 1,
+        "words": [
+          {
+            "count": 1,
+            "word": "begin"
+          },
+          {
+            "count": 1,
+            "word": "believe"
+          },
+          {
+            "count": 1,
+            "word": "better"
+          },
+          {
+            "count": 1,
+            "word": "build"
+          },
+          {
+            "count": 1,
+            "word": "family"
+          }
+        ]
+      }
+    ],
+    "sentiment": {
+      "compound_mean": 0.1357,
+      "label": "positive",
+      "method": "vader_sentence_mean",
+      "sections": [
+        {
+          "compound_mean": 0.0264,
+          "index": 0,
+          "label": "neutral",
+          "n_sentences": 3,
+          "neg_share": 0.333,
+          "neu_share": 0.333,
+          "pos_share": 0.333
+        },
+        {
+          "compound_mean": 0.245,
+          "index": 1,
+          "label": "positive",
+          "n_sentences": 3,
+          "neg_share": 0.0,
+          "neu_share": 0.667,
+          "pos_share": 0.333
+        }
+      ],
+      "sentences": [
+        {
+          "compound": 0.4404,
+          "index": 0,
+          "label": "positive",
+          "section": 0
+        },
+        {
+          "compound": -0.3612,
+          "index": 1,
+          "label": "negative",
+          "section": 0
+        },
+        {
+          "compound": 0.0,
+          "index": 2,
+          "label": "neutral",
+          "section": 0
+        },
+        {
+          "compound": 0.7351,
+          "index": 3,
+          "label": "positive",
+          "section": 1
+        },
+        {
+          "compound": 0.0,
+          "index": 4,
+          "label": "neutral",
+          "section": 1
+        },
+        {
+          "compound": 0.0,
+          "index": 5,
+          "label": "neutral",
+          "section": 1
+        }
+      ]
+    },
+    "top_words": [
+      {
+        "count": 1,
+        "word": "afraid"
+      },
+      {
+        "count": 1,
+        "word": "begin"
+      },
+      {
+        "count": 1,
+        "word": "believe"
+      },
+      {
+        "count": 1,
+        "word": "better"
+      },
+      {
+        "count": 1,
+        "word": "build"
+      },
+      {
+        "count": 1,
+        "word": "family"
+      },
+      {
+        "count": 1,
+        "word": "friends"
+      },
+      {
+        "count": 1,
+        "word": "gather"
+      },
+      {
+        "count": 1,
+        "word": "hard"
+      },
+      {
+        "count": 1,
+        "word": "home"
+      },
+      {
+        "count": 1,
+        "word": "hope"
+      },
+      {
+        "count": 1,
+        "word": "let"
+      },
+      {
+        "count": 1,
+        "word": "long"
+      },
+      {
+        "count": 1,
+        "word": "night"
+      },
+      {
+        "count": 1,
+        "word": "people"
+      },
+      {
+        "count": 1,
+        "word": "road"
+      },
+      {
+        "count": 1,
+        "word": "still"
+      },
+      {
+        "count": 1,
+        "word": "today"
+      },
+      {
+        "count": 1,
+        "word": "together"
+      }
+    ]
+  },
+  "schema_version": "1.0.0",
+  "sections": [
+    {
+      "char_end": 121,
+      "char_start": 0,
+      "index": 0,
+      "label": "Part 1",
+      "rule": "equal_chunks",
+      "sentences": [
+        {
+          "char_end": 33,
+          "char_start": 0,
+          "index": 0,
+          "text": "Friends, we gather today in hope."
+        },
+        {
+          "char_end": 75,
+          "char_start": 34,
+          "index": 1,
+          "text": "The road was long and the night was hard."
+        },
+        {
+          "char_end": 121,
+          "char_start": 76,
+          "index": 2,
+          "text": "But we are still here, and we are not afraid."
+        }
+      ]
+    },
+    {
+      "char_end": 215,
+      "char_start": 122,
+      "index": 1,
+      "label": "Part 2",
+      "rule": "equal_chunks",
+      "sentences": [
+        {
+          "char_end": 176,
+          "char_start": 122,
+          "index": 3,
+          "text": "Together we will build a better home for every family."
+        },
+        {
+          "char_end": 201,
+          "char_start": 177,
+          "index": 4,
+          "text": "I believe in our people."
+        },
+        {
+          "char_end": 215,
+          "char_start": 202,
+          "index": 5,
+          "text": "Let us begin."
+        }
+      ]
+    }
+  ],
+  "source": null,
+  "spacy": null,
+  "text": "Friends, we gather today in hope. The road was long and the night was hard. But we are still here, and we are not afraid. Together we will build a better home for every family. I believe in our people. Let us begin.",
+  "title": "Your text",
+  "year": null
+}

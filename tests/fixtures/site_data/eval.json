@@ -1,0 +1,234 @@
+{
+  "datasets": [
+    {
+      "citation": "Pang, B. & Lee, L. (2004). A sentimental education: sentiment analysis using subjectivity summarization based on minimum cuts. ACL 2004.",
+      "id": "movie_reviews",
+      "license": "CC BY 4.0",
+      "name": "Movie Review Data v2.0 (polarity dataset)",
+      "url": "https://www.cs.cornell.edu/people/pabo/movie-review-data/"
+    },
+    {
+      "citation": "Pang, B. & Lee, L. (2005). Seeing stars: exploiting class relationships for sentiment categorization with respect to rating scales. ACL 2005.",
+      "id": "sentence_polarity",
+      "license": "CC BY 4.0",
+      "name": "Movie Review Data: sentence polarity dataset v1.0",
+      "url": "https://www.cs.cornell.edu/people/pabo/movie-review-data/"
+    }
+  ],
+  "errors": [
+    {
+      "fileid": "neg/cv012_29411.txt",
+      "gold": "neg",
+      "predicted": "pos",
+      "score": 0.2113,
+      "snippet": "the film opens with a promising premise , but the second half falls apart ..."
+    },
+    {
+      "fileid": "pos/cv003_11664.txt",
+      "gold": "pos",
+      "predicted": "neg",
+      "score": 0.0412,
+      "snippet": "it is not the best of the series , and yet it has real charm ..."
+    }
+  ],
+  "headline": "reviews_sample_sentence_mean",
+  "nltk_version": "3.9.4",
+  "results": [
+    {
+      "accuracy": 0.635,
+      "confusion": {
+        "labels": [
+          "neg",
+          "pos"
+        ],
+        "matrix": [
+          [
+            60,
+            40
+          ],
+          [
+            33,
+            67
+          ]
+        ]
+      },
+      "dataset": "movie_reviews",
+      "description": "Whole-review VADER compound score",
+      "id": "reviews_sample_document",
+      "method": "document",
+      "n": 200,
+      "per_label": {
+        "neg": {
+          "f1": 0.622,
+          "precision": 0.645,
+          "recall": 0.6
+        },
+        "pos": {
+          "f1": 0.647,
+          "precision": 0.626,
+          "recall": 0.67
+        }
+      },
+      "subset": "sample",
+      "threshold": 0.0,
+      "unit": "document"
+    },
+    {
+      "accuracy": 0.675,
+      "confusion": {
+        "labels": [
+          "neg",
+          "pos"
+        ],
+        "matrix": [
+          [
+            59,
+            41
+          ],
+          [
+            24,
+            76
+          ]
+        ]
+      },
+      "dataset": "movie_reviews",
+      "description": "Mean of per-sentence VADER compound (what the app shows)",
+      "id": "reviews_sample_sentence_mean",
+      "method": "sentence_mean",
+      "n": 200,
+      "per_label": {
+        "neg": {
+          "f1": 0.645,
+          "precision": 0.711,
+          "recall": 0.59
+        },
+        "pos": {
+          "f1": 0.7,
+          "precision": 0.65,
+          "recall": 0.76
+        }
+      },
+      "subset": "sample",
+      "threshold": 0.1,
+      "unit": "document"
+    },
+    {
+      "accuracy": 0.635,
+      "confusion": {
+        "labels": [
+          "neg",
+          "pos"
+        ],
+        "matrix": [
+          [
+            560,
+            440
+          ],
+          [
+            290,
+            710
+          ]
+        ]
+      },
+      "dataset": "movie_reviews",
+      "description": "Whole-review VADER compound score",
+      "id": "reviews_full_document",
+      "method": "document",
+      "n": 2000,
+      "per_label": {
+        "neg": {
+          "f1": 0.605,
+          "precision": 0.659,
+          "recall": 0.56
+        },
+        "pos": {
+          "f1": 0.66,
+          "precision": 0.617,
+          "recall": 0.71
+        }
+      },
+      "subset": "full",
+      "threshold": 0.0,
+      "unit": "document"
+    },
+    {
+      "accuracy": 0.679,
+      "confusion": {
+        "labels": [
+          "neg",
+          "pos"
+        ],
+        "matrix": [
+          [
+            590,
+            410
+          ],
+          [
+            232,
+            768
+          ]
+        ]
+      },
+      "dataset": "movie_reviews",
+      "description": "Mean of per-sentence VADER compound (what the app shows)",
+      "id": "reviews_full_sentence_mean",
+      "method": "sentence_mean",
+      "n": 2000,
+      "per_label": {
+        "neg": {
+          "f1": 0.648,
+          "precision": 0.718,
+          "recall": 0.59
+        },
+        "pos": {
+          "f1": 0.705,
+          "precision": 0.652,
+          "recall": 0.768
+        }
+      },
+      "subset": "full",
+      "threshold": 0.1,
+      "unit": "document"
+    },
+    {
+      "accuracy": 0.612,
+      "confusion": {
+        "labels": [
+          "neg",
+          "pos"
+        ],
+        "matrix": [
+          [
+            3000,
+            2331
+          ],
+          [
+            1806,
+            3525
+          ]
+        ]
+      },
+      "dataset": "sentence_polarity",
+      "description": "VADER compound of each one-sentence snippet",
+      "id": "sentence_polarity_full",
+      "method": "sentence",
+      "n": 10662,
+      "per_label": {
+        "neg": {
+          "f1": 0.592,
+          "precision": 0.624,
+          "recall": 0.563
+        },
+        "pos": {
+          "f1": 0.63,
+          "precision": 0.602,
+          "recall": 0.661
+        }
+      },
+      "subset": "full",
+      "threshold": 0.0,
+      "unit": "sentence"
+    }
+  ],
+  "schema_version": "1.0.0"
+}

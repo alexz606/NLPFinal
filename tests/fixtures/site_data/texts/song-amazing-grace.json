@@ -1,0 +1,436 @@
+{
+  "author": "John Newton",
+  "group": "songs",
+  "id": "song-amazing-grace",
+  "kind": "lyrics",
+  "label": null,
+  "nltk": {
+    "collocations": [],
+    "counts": {
+      "n_sentences": 8,
+      "n_types": 37,
+      "n_words": 50
+    },
+    "lemma_richness": {
+      "mattr": 0.74,
+      "mattr_window": 50,
+      "n_lemma_types": 35,
+      "n_lemmas": 50,
+      "root_ttr": 4.95,
+      "ttr": 0.7
+    },
+    "nltk_version": "3.9.4",
+    "richness": {
+      "overall": {
+        "hapax_ratio": 0.757,
+        "mattr": 0.74,
+        "mattr_window": 50,
+        "n_types": 37,
+        "n_words": 50,
+        "root_ttr": 5.233,
+        "ttr": 0.74
+      },
+      "sections": [
+        {
+          "hapax_ratio": 0.818,
+          "index": 0,
+          "mattr": 0.846,
+          "mattr_window": 26,
+          "n_types": 22,
+          "n_words": 26,
+          "root_ttr": 4.315,
+          "ttr": 0.846
+        },
+        {
+          "hapax_ratio": 0.85,
+          "index": 1,
+          "mattr": 0.833,
+          "mattr_window": 24,
+          "n_types": 20,
+          "n_words": 24,
+          "root_ttr": 4.082,
+          "ttr": 0.833
+        }
+      ]
+    },
+    "section_top_words": [
+      {
+        "index": 0,
+        "words": [
+          {
+            "count": 1,
+            "word": "amazing"
+          },
+          {
+            "count": 1,
+            "word": "blind"
+          },
+          {
+            "count": 1,
+            "word": "found"
+          },
+          {
+            "count": 1,
+            "word": "grace"
+          },
+          {
+            "count": 1,
+            "word": "like"
+          }
+        ]
+      },
+      {
+        "index": 1,
+        "words": [
+          {
+            "count": 3,
+            "word": "grace"
+          },
+          {
+            "count": 1,
+            "word": "appear"
+          },
+          {
+            "count": 1,
+            "word": "believed"
+          },
+          {
+            "count": 1,
+            "word": "did"
+          },
+          {
+            "count": 1,
+            "word": "fear"
+          }
+        ]
+      }
+    ],
+    "sentiment": {
+      "compound_mean": 0.3025,
+      "label": "positive",
+      "method": "vader_sentence_mean",
+      "sections": [
+        {
+          "compound_mean": 0.1646,
+          "index": 0,
+          "label": "positive",
+          "n_sentences": 4,
+          "neg_share": 0.5,
+          "neu_share": 0.0,
+          "pos_share": 0.5
+        },
+        {
+          "compound_mean": 0.4404,
+          "index": 1,
+          "label": "positive",
+          "n_sentences": 4,
+          "neg_share": 0.0,
+          "neu_share": 0.25,
+          "pos_share": 0.75
+        }
+      ],
+      "sentences": [
+        {
+          "compound": 0.8173,
+          "index": 0,
+          "label": "positive",
+          "section": 0
+        },
+        {
+          "compound": 0.4003,
+          "index": 1,
+          "label": "positive",
+          "section": 0
+        },
+        {
+          "compound": -0.3182,
+          "index": 2,
+          "label": "negative",
+          "section": 0
+        },
+        {
+          "compound": -0.2411,
+          "index": 3,
+          "label": "negative",
+          "section": 0
+        },
+        {
+          "compound": 0.7351,
+          "index": 4,
+          "label": "positive",
+          "section": 1
+        },
+        {
+          "compound": 0.0,
+          "index": 5,
+          "label": "neutral",
+          "section": 1
+        },
+        {
+          "compound": 0.5859,
+          "index": 6,
+          "label": "positive",
+          "section": 1
+        },
+        {
+          "compound": 0.4404,
+          "index": 7,
+          "label": "positive",
+          "section": 1
+        }
+      ]
+    },
+    "top_words": [
+      {
+        "count": 4,
+        "word": "grace"
+      },
+      {
+        "count": 1,
+        "word": "amazing"
+      },
+      {
+        "count": 1,
+        "word": "appear"
+      },
+      {
+        "count": 1,
+        "word": "believed"
+      },
+      {
+        "count": 1,
+        "word": "blind"
+      },
+      {
+        "count": 1,
+        "word": "did"
+      },
+      {
+        "count": 1,
+        "word": "fear"
+      },
+      {
+        "count": 1,
+        "word": "fears"
+      },
+      {
+        "count": 1,
+        "word": "first"
+      },
+      {
+        "count": 1,
+        "word": "found"
+      },
+      {
+        "count": 1,
+        "word": "heart"
+      },
+      {
+        "count": 1,
+        "word": "hour"
+      },
+      {
+        "count": 1,
+        "word": "like"
+      },
+      {
+        "count": 1,
+        "word": "lost"
+      },
+      {
+        "count": 1,
+        "word": "precious"
+      },
+      {
+        "count": 1,
+        "word": "relieved"
+      },
+      {
+        "count": 1,
+        "word": "saved"
+      },
+      {
+        "count": 1,
+        "word": "see"
+      },
+      {
+        "count": 1,
+        "word": "sound"
+      },
+      {
+        "count": 1,
+        "word": "sweet"
+      },
+      {
+        "count": 1,
+        "word": "taught"
+      },
+      {
+        "count": 1,
+        "word": "twas"
+      },
+      {
+        "count": 1,
+        "word": "wretch"
+      }
+    ]
+  },
+  "schema_version": "1.0.0",
+  "sections": [
+    {
+      "char_end": 124,
+      "char_start": 0,
+      "index": 0,
+      "label": "Stanza 1",
+      "rule": "stanzas",
+      "sentences": [
+        {
+          "char_end": 34,
+          "char_start": 0,
+          "index": 0,
+          "text": "Amazing grace! How sweet the sound"
+        },
+        {
+          "char_end": 63,
+          "char_start": 35,
+          "index": 1,
+          "text": "That saved a wretch like me!"
+        },
+        {
+          "char_end": 98,
+          "char_start": 64,
+          "index": 2,
+          "text": "I once was lost, but now am found,"
+        },
+        {
+          "char_end": 124,
+          "char_start": 99,
+          "index": 3,
+          "text": "Was blind, but now I see."
+        }
+      ]
+    },
+    {
+      "char_end": 258,
+      "char_start": 126,
+      "index": 1,
+      "label": "Stanza 2",
+      "rule": "stanzas",
+      "sentences": [
+        {
+          "char_end": 167,
+          "char_start": 126,
+          "index": 4,
+          "text": "'Twas grace that taught my heart to fear,"
+        },
+        {
+          "char_end": 196,
+          "char_start": 168,
+          "index": 5,
+          "text": "And grace my fears relieved;"
+        },
+        {
+          "char_end": 231,
+          "char_start": 197,
+          "index": 6,
+          "text": "How precious did that grace appear"
+        },
+        {
+          "char_end": 258,
+          "char_start": 232,
+          "index": 7,
+          "text": "The hour I first believed!"
+        }
+      ]
+    }
+  ],
+  "source": {
+    "credit": "Words by John Newton, Olney Hymns (1779)",
+    "license": "Public domain (published 1779)",
+    "note": "Two stanzas of the 1779 text (fixture excerpt); typed from the standard public-domain text.",
+    "url": null
+  },
+  "spacy": {
+    "aspects": [
+      {
+        "aspect": "grace",
+        "count": 1,
+        "modifiers": [
+          {
+            "count": 1,
+            "word": "amazing"
+          }
+        ],
+        "phrase": "amazing grace",
+        "sections": [
+          0
+        ]
+      }
+    ],
+    "entities": {
+      "groups": [],
+      "people": [],
+      "places": []
+    },
+    "model": "en_core_web_sm",
+    "model_version": "3.8.0",
+    "noun_phrases": [
+      {
+        "count": 4,
+        "sections": [
+          0,
+          1
+        ],
+        "text": "grace"
+      },
+      {
+        "count": 1,
+        "sections": [
+          1
+        ],
+        "text": "fears"
+      },
+      {
+        "count": 1,
+        "sections": [
+          1
+        ],
+        "text": "heart"
+      },
+      {
+        "count": 1,
+        "sections": [
+          1
+        ],
+        "text": "hour"
+      },
+      {
+        "count": 1,
+        "sections": [
+          0
+        ],
+        "text": "wretch"
+      }
+    ],
+    "sections": [
+      {
+        "groups": 0,
+        "index": 0,
+        "noun_phrases": 2,
+        "people": 0,
+        "places": 0
+      },
+      {
+        "groups": 0,
+        "index": 1,
+        "noun_phrases": 4,
+        "people": 0,
+        "places": 0
+      }
+    ],
+    "spacy_version": "3.8.18"
+  },
+  "text": "Amazing grace! How sweet the sound\nThat saved a wretch like me!\nI once was lost, but now am found,\nWas blind, but now I see.\n\n'Twas grace that taught my heart to fear,\nAnd grace my fears relieved;\nHow precious did that grace appear\nThe hour I first believed!",
+  "title": "Amazing Grace",
+  "year": 1779
+}

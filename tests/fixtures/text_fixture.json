@@ -1,0 +1,705 @@
+{
+  "author": "John F. Kennedy",
+  "group": "speeches",
+  "id": "speech-1961-kennedy",
+  "kind": "speech",
+  "label": null,
+  "nltk": {
+    "collocations": [
+      {
+        "count": 2,
+        "phrase": "fellow citizens",
+        "score": 21.415,
+        "words": [
+          "fellow",
+          "citizens"
+        ]
+      },
+      {
+        "count": 2,
+        "phrase": "fellow americans",
+        "score": 14.202,
+        "words": [
+          "fellow",
+          "americans"
+        ]
+      }
+    ],
+    "counts": {
+      "n_sentences": 11,
+      "n_types": 100,
+      "n_words": 166
+    },
+    "lemma_richness": {
+      "mattr": 0.777,
+      "mattr_window": 50,
+      "n_lemma_types": 97,
+      "n_lemmas": 166,
+      "root_ttr": 7.529,
+      "ttr": 0.584
+    },
+    "nltk_version": "3.9.4",
+    "richness": {
+      "overall": {
+        "hapax_ratio": 0.71,
+        "mattr": 0.777,
+        "mattr_window": 50,
+        "n_types": 100,
+        "n_words": 166,
+        "root_ttr": 7.762,
+        "ttr": 0.602
+      },
+      "sections": [
+        {
+          "hapax_ratio": 0.846,
+          "index": 0,
+          "mattr": 0.848,
+          "mattr_window": 46,
+          "n_types": 39,
+          "n_words": 46,
+          "root_ttr": 5.75,
+          "ttr": 0.848
+        },
+        {
+          "hapax_ratio": 0.843,
+          "index": 1,
+          "mattr": 0.834,
+          "mattr_window": 50,
+          "n_types": 51,
+          "n_words": 63,
+          "root_ttr": 6.425,
+          "ttr": 0.81
+        },
+        {
+          "hapax_ratio": 0.606,
+          "index": 2,
+          "mattr": 0.555,
+          "mattr_window": 50,
+          "n_types": 33,
+          "n_words": 57,
+          "root_ttr": 4.371,
+          "ttr": 0.579
+        }
+      ]
+    },
+    "section_top_words": [
+      {
+        "index": 0,
+        "words": [
+          {
+            "count": 1,
+            "word": "abolish"
+          },
+          {
+            "count": 1,
+            "word": "abraham"
+          },
+          {
+            "count": 1,
+            "word": "celebration"
+          },
+          {
+            "count": 1,
+            "word": "different"
+          },
+          {
+            "count": 1,
+            "word": "enemies"
+          }
+        ]
+      },
+      {
+        "index": 1,
+        "words": [
+          {
+            "count": 2,
+            "word": "let"
+          },
+          {
+            "count": 1,
+            "word": "assure"
+          },
+          {
+            "count": 1,
+            "word": "bear"
+          },
+          {
+            "count": 1,
+            "word": "burden"
+          },
+          {
+            "count": 1,
+            "word": "citizens"
+          }
+        ]
+      },
+      {
+        "index": 2,
+        "words": [
+          {
+            "count": 3,
+            "word": "ask"
+          },
+          {
+            "count": 3,
+            "word": "fellow"
+          },
+          {
+            "count": 2,
+            "word": "americans"
+          },
+          {
+            "count": 2,
+            "word": "country"
+          },
+          {
+            "count": 1,
+            "word": "america"
+          }
+        ]
+      }
+    ],
+    "sentiment": {
+      "compound_mean": 0.2102,
+      "label": "positive",
+      "method": "vader_sentence_mean",
+      "sections": [
+        {
+          "compound_mean": 0.0898,
+          "index": 0,
+          "label": "positive",
+          "n_sentences": 4,
+          "neg_share": 0.25,
+          "neu_share": 0.25,
+          "pos_share": 0.5
+        },
+        {
+          "compound_mean": 0.4556,
+          "index": 1,
+          "label": "positive",
+          "n_sentences": 3,
+          "neg_share": 0.0,
+          "neu_share": 0.333,
+          "pos_share": 0.667
+        },
+        {
+          "compound_mean": 0.1465,
+          "index": 2,
+          "label": "positive",
+          "n_sentences": 4,
+          "neg_share": 0.0,
+          "neu_share": 0.75,
+          "pos_share": 0.25
+        }
+      ],
+      "sentences": [
+        {
+          "compound": 0.7096,
+          "index": 0,
+          "label": "positive",
+          "section": 0
+        },
+        {
+          "compound": 0.0,
+          "index": 1,
+          "label": "neutral",
+          "section": 0
+        },
+        {
+          "compound": -0.8271,
+          "index": 2,
+          "label": "negative",
+          "section": 0
+        },
+        {
+          "compound": 0.4767,
+          "index": 3,
+          "label": "positive",
+          "section": 0
+        },
+        {
+          "compound": 0.8402,
+          "index": 4,
+          "label": "positive",
+          "section": 1
+        },
+        {
+          "compound": 0.0,
+          "index": 5,
+          "label": "neutral",
+          "section": 1
+        },
+        {
+          "compound": 0.5267,
+          "index": 6,
+          "label": "positive",
+          "section": 1
+        },
+        {
+          "compound": 0.0,
+          "index": 7,
+          "label": "neutral",
+          "section": 2
+        },
+        {
+          "compound": 0.0,
+          "index": 8,
+          "label": "neutral",
+          "section": 2
+        },
+        {
+          "compound": 0.5859,
+          "index": 9,
+          "label": "positive",
+          "section": 2
+        },
+        {
+          "compound": 0.0,
+          "index": 10,
+          "label": "neutral",
+          "section": 2
+        }
+      ]
+    },
+    "top_words": [
+      {
+        "count": 4,
+        "word": "fellow"
+      },
+      {
+        "count": 3,
+        "word": "ask"
+      },
+      {
+        "count": 2,
+        "word": "americans"
+      },
+      {
+        "count": 2,
+        "word": "citizens"
+      },
+      {
+        "count": 2,
+        "word": "country"
+      },
+      {
+        "count": 2,
+        "word": "freedom"
+      },
+      {
+        "count": 2,
+        "word": "let"
+      },
+      {
+        "count": 2,
+        "word": "man"
+      },
+      {
+        "count": 2,
+        "word": "world"
+      },
+      {
+        "count": 1,
+        "word": "abolish"
+      },
+      {
+        "count": 1,
+        "word": "abraham"
+      },
+      {
+        "count": 1,
+        "word": "america"
+      },
+      {
+        "count": 1,
+        "word": "assure"
+      },
+      {
+        "count": 1,
+        "word": "bear"
+      },
+      {
+        "count": 1,
+        "word": "been"
+      },
+      {
+        "count": 1,
+        "word": "burden"
+      },
+      {
+        "count": 1,
+        "word": "celebration"
+      },
+      {
+        "count": 1,
+        "word": "different"
+      },
+      {
+        "count": 1,
+        "word": "enemies"
+      },
+      {
+        "count": 1,
+        "word": "explore"
+      },
+      {
+        "count": 1,
+        "word": "foe"
+      },
+      {
+        "count": 1,
+        "word": "forget"
+      },
+      {
+        "count": 1,
+        "word": "forms"
+      },
+      {
+        "count": 1,
+        "word": "friend"
+      },
+      {
+        "count": 1,
+        "word": "friends"
+      }
+    ]
+  },
+  "schema_version": "1.0.0",
+  "sections": [
+    {
+      "char_end": 251,
+      "char_start": 0,
+      "index": 0,
+      "label": "Paragraph 1",
+      "rule": "paragraphs",
+      "sentences": [
+        {
+          "char_end": 70,
+          "char_start": 0,
+          "index": 0,
+          "text": "We observe today not a victory of party, but a celebration of freedom."
+        },
+        {
+          "char_end": 103,
+          "char_start": 71,
+          "index": 1,
+          "text": "The world is very different now."
+        },
+        {
+          "char_end": 186,
+          "char_start": 104,
+          "index": 2,
+          "text": "For man holds in his mortal hands the power to abolish all forms of human poverty."
+        },
+        {
+          "char_end": 251,
+          "char_start": 187,
+          "index": 3,
+          "text": "As Abraham Lincoln reminded us, we are not enemies, but friends."
+        }
+      ]
+    },
+    {
+      "char_end": 603,
+      "char_start": 253,
+      "index": 1,
+      "label": "Paragraph 2",
+      "rule": "paragraphs",
+      "sentences": [
+        {
+          "char_end": 461,
+          "char_start": 253,
+          "index": 4,
+          "text": "Let every nation know, whether it wishes us well or ill, that we shall pay any price, bear any burden, meet any hardship, support any friend, oppose any foe, to assure the survival and the success of liberty."
+        },
+        {
+          "char_end": 535,
+          "char_start": 462,
+          "index": 5,
+          "text": "Let both sides explore what problems unite us, from Washington to Moscow."
+        },
+        {
+          "char_end": 603,
+          "char_start": 536,
+          "index": 6,
+          "text": "We have fellow citizens in every land, and we will not forget them."
+        }
+      ]
+    },
+    {
+      "char_end": 897,
+      "char_start": 605,
+      "index": 2,
+      "label": "Paragraph 3",
+      "rule": "paragraphs",
+      "sentences": [
+        {
+          "char_end": 675,
+          "char_start": 605,
+          "index": 7,
+          "text": "And so, my fellow Americans, ask not what your country can do for you."
+        },
+        {
+          "char_end": 713,
+          "char_start": 676,
+          "index": 8,
+          "text": "Ask what you can do for your country."
+        },
+        {
+          "char_end": 832,
+          "char_start": 714,
+          "index": 9,
+          "text": "My fellow citizens of the world, ask what America will do for you, but what together we can do for the freedom of man."
+        },
+        {
+          "char_end": 897,
+          "char_start": 833,
+          "index": 10,
+          "text": "Fellow Americans, the torch has been passed to a new generation."
+        }
+      ]
+    }
+  ],
+  "source": {
+    "credit": "NLTK inaugural corpus",
+    "license": "Public domain (US government work, 17 U.S.C. § 105)",
+    "note": null,
+    "url": "https://www.nltk.org/nltk_data/"
+  },
+  "spacy": {
+    "aspects": [
+      {
+        "aspect": "generation",
+        "count": 1,
+        "modifiers": [
+          {
+            "count": 1,
+            "word": "new"
+          }
+        ],
+        "phrase": "new generation",
+        "sections": [
+          2
+        ]
+      },
+      {
+        "aspect": "hands",
+        "count": 1,
+        "modifiers": [
+          {
+            "count": 1,
+            "word": "mortal"
+          }
+        ],
+        "phrase": "mortal hands",
+        "sections": [
+          0
+        ]
+      },
+      {
+        "aspect": "poverty",
+        "count": 1,
+        "modifiers": [
+          {
+            "count": 1,
+            "word": "human"
+          }
+        ],
+        "phrase": "human poverty",
+        "sections": [
+          0
+        ]
+      }
+    ],
+    "entities": {
+      "groups": [
+        {
+          "count": 2,
+          "key": "americans",
+          "label": "NORP",
+          "sections": [
+            2
+          ],
+          "source": "ruler",
+          "text": "Americans"
+        }
+      ],
+      "people": [
+        {
+          "count": 1,
+          "key": "abraham lincoln",
+          "label": "PERSON",
+          "sections": [
+            0
+          ],
+          "source": "ruler",
+          "text": "Abraham Lincoln"
+        }
+      ],
+      "places": [
+        {
+          "count": 1,
+          "key": "america",
+          "label": "GPE",
+          "sections": [
+            2
+          ],
+          "source": "ruler",
+          "text": "America"
+        },
+        {
+          "count": 1,
+          "key": "moscow",
+          "label": "GPE",
+          "sections": [
+            1
+          ],
+          "source": "model",
+          "text": "Moscow"
+        },
+        {
+          "count": 1,
+          "key": "washington",
+          "label": "GPE",
+          "sections": [
+            1
+          ],
+          "source": "ruler",
+          "text": "Washington"
+        }
+      ]
+    },
+    "model": "en_core_web_sm",
+    "model_version": "3.8.0",
+    "noun_phrases": [
+      {
+        "count": 2,
+        "sections": [
+          2
+        ],
+        "text": "country"
+      },
+      {
+        "count": 2,
+        "sections": [
+          1,
+          2
+        ],
+        "text": "fellow citizens"
+      },
+      {
+        "count": 2,
+        "sections": [
+          0,
+          2
+        ],
+        "text": "freedom"
+      },
+      {
+        "count": 2,
+        "sections": [
+          0,
+          2
+        ],
+        "text": "world"
+      },
+      {
+        "count": 1,
+        "sections": [
+          0
+        ],
+        "text": "celebration"
+      },
+      {
+        "count": 1,
+        "sections": [
+          0
+        ],
+        "text": "hands"
+      },
+      {
+        "count": 1,
+        "sections": [
+          1
+        ],
+        "text": "liberty"
+      },
+      {
+        "count": 1,
+        "sections": [
+          0
+        ],
+        "text": "mortal hands"
+      },
+      {
+        "count": 1,
+        "sections": [
+          2
+        ],
+        "text": "new generation"
+      },
+      {
+        "count": 1,
+        "sections": [
+          0
+        ],
+        "text": "party"
+      },
+      {
+        "count": 1,
+        "sections": [
+          1
+        ],
+        "text": "success"
+      },
+      {
+        "count": 1,
+        "sections": [
+          1
+        ],
+        "text": "survival"
+      },
+      {
+        "count": 1,
+        "sections": [
+          2
+        ],
+        "text": "torch"
+      },
+      {
+        "count": 1,
+        "sections": [
+          0
+        ],
+        "text": "victory"
+      }
+    ],
+    "sections": [
+      {
+        "groups": 0,
+        "index": 0,
+        "noun_phrases": 7,
+        "people": 1,
+        "places": 0
+      },
+      {
+        "groups": 0,
+        "index": 1,
+        "noun_phrases": 4,
+        "people": 0,
+        "places": 2
+      },
+      {
+        "groups": 1,
+        "index": 2,
+        "noun_phrases": 6,
+        "people": 0,
+        "places": 1
+      }
+    ],
+    "spacy_version": "3.8.18"
+  },
+  "text": "We observe today not a victory of party, but a celebration of freedom. The world is very different now. For man holds in his mortal hands the power to abolish all forms of human poverty. As Abraham Lincoln reminded us, we are not enemies, but friends.\n\nLet every nation know, whether it wishes us well or ill, that we shall pay any price, bear any burden, meet any hardship, support any friend, oppose any foe, to assure the survival and the success of liberty. Let both sides explore what problems unite us, from Washington to Moscow. We have fellow citizens in every land, and we will not forget them.\n\nAnd so, my fellow Americans, ask not what your country can do for you. Ask what you can do for your country. My fellow citizens of the world, ask what America will do for you, but what together we can do for the freedom of man. Fellow Americans, the torch has been passed to a new generation.",
+  "title": "Inaugural Address",
+  "year": 1961
+}

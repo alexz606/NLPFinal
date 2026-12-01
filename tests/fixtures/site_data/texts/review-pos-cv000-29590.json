@@ -1,0 +1,575 @@
+{
+  "author": null,
+  "group": "reviews",
+  "id": "review-pos-cv000-29590",
+  "kind": "review",
+  "label": "pos",
+  "nltk": {
+    "collocations": [
+      {
+        "count": 2,
+        "phrase": "special effects",
+        "score": 17.6,
+        "words": [
+          "special",
+          "effects"
+        ]
+      },
+      {
+        "count": 2,
+        "phrase": "main character",
+        "score": 12.3,
+        "words": [
+          "main",
+          "character"
+        ]
+      }
+    ],
+    "counts": {
+      "n_sentences": 9,
+      "n_types": 66,
+      "n_words": 100
+    },
+    "lemma_richness": {
+      "mattr": 0.705,
+      "mattr_window": 50,
+      "n_lemma_types": 62,
+      "n_lemmas": 100,
+      "root_ttr": 6.2,
+      "ttr": 0.62
+    },
+    "nltk_version": "3.9.4",
+    "richness": {
+      "overall": {
+        "hapax_ratio": 0.788,
+        "mattr": 0.705,
+        "mattr_window": 50,
+        "n_types": 66,
+        "n_words": 100,
+        "root_ttr": 6.6,
+        "ttr": 0.66
+      },
+      "sections": [
+        {
+          "hapax_ratio": 0.909,
+          "index": 0,
+          "mattr": 0.868,
+          "mattr_window": 38,
+          "n_types": 33,
+          "n_words": 38,
+          "root_ttr": 5.353,
+          "ttr": 0.868
+        },
+        {
+          "hapax_ratio": 0.818,
+          "index": 1,
+          "mattr": 0.667,
+          "mattr_window": 33,
+          "n_types": 22,
+          "n_words": 33,
+          "root_ttr": 3.83,
+          "ttr": 0.667
+        },
+        {
+          "hapax_ratio": 0.826,
+          "index": 2,
+          "mattr": 0.793,
+          "mattr_window": 29,
+          "n_types": 23,
+          "n_words": 29,
+          "root_ttr": 4.271,
+          "ttr": 0.793
+        }
+      ]
+    },
+    "section_top_words": [
+      {
+        "index": 0,
+        "words": [
+          {
+            "count": 2,
+            "word": "effects"
+          },
+          {
+            "count": 2,
+            "word": "special"
+          },
+          {
+            "count": 1,
+            "word": "act"
+          },
+          {
+            "count": 1,
+            "word": "adapted"
+          },
+          {
+            "count": 1,
+            "word": "books"
+          }
+        ]
+      },
+      {
+        "index": 1,
+        "words": [
+          {
+            "count": 1,
+            "word": "boring"
+          },
+          {
+            "count": 1,
+            "word": "cast"
+          },
+          {
+            "count": 1,
+            "word": "changes"
+          },
+          {
+            "count": 1,
+            "word": "character"
+          },
+          {
+            "count": 1,
+            "word": "dialogue"
+          }
+        ]
+      },
+      {
+        "index": 2,
+        "words": [
+          {
+            "count": 2,
+            "word": "would"
+          },
+          {
+            "count": 1,
+            "word": "beautiful"
+          },
+          {
+            "count": 1,
+            "word": "call"
+          },
+          {
+            "count": 1,
+            "word": "enjoyed"
+          },
+          {
+            "count": 1,
+            "word": "good"
+          }
+        ]
+      }
+    ],
+    "sentiment": {
+      "compound_mean": 0.4736,
+      "label": "positive",
+      "method": "vader_sentence_mean",
+      "sections": [
+        {
+          "compound_mean": 0.6596,
+          "index": 0,
+          "label": "positive",
+          "n_sentences": 3,
+          "neg_share": 0.0,
+          "neu_share": 0.0,
+          "pos_share": 1.0
+        },
+        {
+          "compound_mean": 0.0664,
+          "index": 1,
+          "label": "positive",
+          "n_sentences": 3,
+          "neg_share": 0.667,
+          "neu_share": 0.0,
+          "pos_share": 0.333
+        },
+        {
+          "compound_mean": 0.6947,
+          "index": 2,
+          "label": "positive",
+          "n_sentences": 3,
+          "neg_share": 0.0,
+          "neu_share": 0.0,
+          "pos_share": 1.0
+        }
+      ],
+      "sentences": [
+        {
+          "compound": 0.5106,
+          "index": 0,
+          "label": "positive",
+          "section": 0
+        },
+        {
+          "compound": 0.8689,
+          "index": 1,
+          "label": "positive",
+          "section": 0
+        },
+        {
+          "compound": 0.5994,
+          "index": 2,
+          "label": "positive",
+          "section": 0
+        },
+        {
+          "compound": -0.5106,
+          "index": 3,
+          "label": "negative",
+          "section": 1
+        },
+        {
+          "compound": -0.1027,
+          "index": 4,
+          "label": "negative",
+          "section": 1
+        },
+        {
+          "compound": 0.8126,
+          "index": 5,
+          "label": "positive",
+          "section": 1
+        },
+        {
+          "compound": 0.5994,
+          "index": 6,
+          "label": "positive",
+          "section": 2
+        },
+        {
+          "compound": 0.7003,
+          "index": 7,
+          "label": "positive",
+          "section": 2
+        },
+        {
+          "compound": 0.7845,
+          "index": 8,
+          "label": "positive",
+          "section": 2
+        }
+      ]
+    },
+    "top_words": [
+      {
+        "count": 2,
+        "word": "character"
+      },
+      {
+        "count": 2,
+        "word": "effects"
+      },
+      {
+        "count": 2,
+        "word": "main"
+      },
+      {
+        "count": 2,
+        "word": "special"
+      },
+      {
+        "count": 2,
+        "word": "would"
+      },
+      {
+        "count": 1,
+        "word": "act"
+      },
+      {
+        "count": 1,
+        "word": "adapted"
+      },
+      {
+        "count": 1,
+        "word": "beautiful"
+      },
+      {
+        "count": 1,
+        "word": "books"
+      },
+      {
+        "count": 1,
+        "word": "boring"
+      },
+      {
+        "count": 1,
+        "word": "brilliant"
+      },
+      {
+        "count": 1,
+        "word": "call"
+      },
+      {
+        "count": 1,
+        "word": "cast"
+      },
+      {
+        "count": 1,
+        "word": "changes"
+      },
+      {
+        "count": 1,
+        "word": "comic"
+      },
+      {
+        "count": 1,
+        "word": "dialogue"
+      },
+      {
+        "count": 1,
+        "word": "dull"
+      },
+      {
+        "count": 1,
+        "word": "ending"
+      },
+      {
+        "count": 1,
+        "word": "enjoyed"
+      },
+      {
+        "count": 1,
+        "word": "excellent"
+      },
+      {
+        "count": 1,
+        "word": "films"
+      },
+      {
+        "count": 1,
+        "word": "final"
+      },
+      {
+        "count": 1,
+        "word": "good"
+      },
+      {
+        "count": 1,
+        "word": "london"
+      },
+      {
+        "count": 1,
+        "word": "loved"
+      }
+    ]
+  },
+  "schema_version": "1.0.0",
+  "sections": [
+    {
+      "char_end": 230,
+      "char_start": 0,
+      "index": 0,
+      "label": "Part 1",
+      "rule": "equal_chunks",
+      "sentences": [
+        {
+          "char_end": 102,
+          "char_start": 0,
+          "index": 0,
+          "text": "films adapted from comic books have had plenty of success , whether they're about superheroes or not ."
+        },
+        {
+          "char_end": 183,
+          "char_start": 103,
+          "index": 1,
+          "text": "the special effects are brilliant and the main character is wonderfully played ."
+        },
+        {
+          "char_end": 230,
+          "char_start": 184,
+          "index": 2,
+          "text": "i loved the special effects in the final act ."
+        }
+      ]
+    },
+    {
+      "char_end": 420,
+      "char_start": 231,
+      "index": 1,
+      "label": "Part 2",
+      "rule": "equal_chunks",
+      "sentences": [
+        {
+          "char_end": 298,
+          "char_start": 231,
+          "index": 3,
+          "text": "the plot is a mess , though , and the dialogue is dull and boring ."
+        },
+        {
+          "char_end": 359,
+          "char_start": 299,
+          "index": 4,
+          "text": "the main character never really changes , which is a shame ."
+        },
+        {
+          "char_end": 420,
+          "char_start": 360,
+          "index": 5,
+          "text": "still , the cast is excellent and the ending is satisfying ."
+        }
+      ]
+    },
+    {
+      "char_end": 574,
+      "char_start": 421,
+      "index": 2,
+      "label": "Part 3",
+      "rule": "equal_chunks",
+      "sentences": [
+        {
+          "char_end": 458,
+          "char_start": 421,
+          "index": 6,
+          "text": "some scenes in london are beautiful ."
+        },
+        {
+          "char_end": 524,
+          "char_start": 459,
+          "index": 7,
+          "text": "i would not call it a masterpiece , but it is a very good movie ."
+        },
+        {
+          "char_end": 574,
+          "char_start": 525,
+          "index": 8,
+          "text": "overall , i enjoyed it and would watch it again ."
+        }
+      ]
+    }
+  ],
+  "source": {
+    "credit": "Pang & Lee (2004), Cornell movie review data v2.0",
+    "license": "CC BY 4.0",
+    "note": "Lowercased, tokenized in the source; detokenized for display.",
+    "url": "https://www.cs.cornell.edu/people/pabo/movie-review-data/"
+  },
+  "spacy": {
+    "aspects": [
+      {
+        "aspect": "character",
+        "count": 2,
+        "modifiers": [
+          {
+            "count": 2,
+            "word": "main"
+          }
+        ],
+        "phrase": "main character",
+        "sections": [
+          0,
+          1
+        ]
+      },
+      {
+        "aspect": "effects",
+        "count": 2,
+        "modifiers": [
+          {
+            "count": 2,
+            "word": "special"
+          }
+        ],
+        "phrase": "special effects",
+        "sections": [
+          0
+        ]
+      }
+    ],
+    "entities": {
+      "groups": [],
+      "people": [],
+      "places": [
+        {
+          "count": 1,
+          "key": "london",
+          "label": "GPE",
+          "sections": [
+            2
+          ],
+          "source": "model",
+          "text": "london"
+        }
+      ]
+    },
+    "model": "en_core_web_sm",
+    "model_version": "3.8.0",
+    "noun_phrases": [
+      {
+        "count": 2,
+        "sections": [
+          0,
+          1
+        ],
+        "text": "main character"
+      },
+      {
+        "count": 2,
+        "sections": [
+          0
+        ],
+        "text": "special effects"
+      },
+      {
+        "count": 1,
+        "sections": [
+          1
+        ],
+        "text": "cast"
+      },
+      {
+        "count": 1,
+        "sections": [
+          1
+        ],
+        "text": "dialogue"
+      },
+      {
+        "count": 1,
+        "sections": [
+          1
+        ],
+        "text": "ending"
+      },
+      {
+        "count": 1,
+        "sections": [
+          1
+        ],
+        "text": "plot"
+      },
+      {
+        "count": 1,
+        "sections": [
+          2
+        ],
+        "text": "scenes"
+      }
+    ],
+    "sections": [
+      {
+        "groups": 0,
+        "index": 0,
+        "noun_phrases": 2,
+        "people": 0,
+        "places": 0
+      },
+      {
+        "groups": 0,
+        "index": 1,
+        "noun_phrases": 5,
+        "people": 0,
+        "places": 0
+      },
+      {
+        "groups": 0,
+        "index": 2,
+        "noun_phrases": 1,
+        "people": 0,
+        "places": 1
+      }
+    ],
+    "spacy_version": "3.8.18"
+  },
+  "text": "films adapted from comic books have had plenty of success , whether they're about superheroes or not . the special effects are brilliant and the main character is wonderfully played . i loved the special effects in the final act . the plot is a mess , though , and the dialogue is dull and boring . the main character never really changes , which is a shame . still , the cast is excellent and the ending is satisfying . some scenes in london are beautiful . i would not call it a masterpiece , but it is a very good movie . overall , i enjoyed it and would watch it again .",
+  "title": "Movie review pos/cv000_29590",
+  "year": null
+}

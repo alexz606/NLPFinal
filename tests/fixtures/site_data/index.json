@@ -1,0 +1,67 @@
+{
+  "groups": [
+    {
+      "id": "speeches",
+      "label": "Inaugural addresses"
+    },
+    {
+      "id": "songs",
+      "label": "Public-domain songs"
+    },
+    {
+      "id": "reviews",
+      "label": "Sample reviews"
+    }
+  ],
+  "schema_version": "1.0.0",
+  "texts": [
+    {
+      "author": "John F. Kennedy",
+      "compound_mean": 0.2102,
+      "group": "speeches",
+      "id": "speech-1961-kennedy",
+      "kind": "speech",
+      "label": null,
+      "mattr": 0.777,
+      "n_entities": 5,
+      "n_sections": 3,
+      "n_sentences": 11,
+      "n_words": 166,
+      "sentiment_label": "positive",
+      "title": "Inaugural Address",
+      "year": 1961
+    },
+    {
+      "author": "John Newton",
+      "compound_mean": 0.3025,
+      "group": "songs",
+      "id": "song-amazing-grace",
+      "kind": "lyrics",
+      "label": null,
+      "mattr": 0.74,
+      "n_entities": 0,
+      "n_sections": 2,
+      "n_sentences": 8,
+      "n_words": 50,
+      "sentiment_label": "positive",
+      "title": "Amazing Grace",
+      "year": 1779
+    },
+    {
+      "author": null,
+      "compound_mean": 0.4736,
+      "group": "reviews",
+      "id": "review-pos-cv000-29590",
+      "kind": "review",
+      "label": "pos",
+      "mattr": 0.705,
+      "n_entities": 1,
+      "n_sections": 3,
+      "n_sentences": 9,
+      "n_words": 100,
+      "sentiment_label": "positive",
+      "title": "Movie review pos/cv000_29590",
+      "year": null
+    }
+  ]
+}
