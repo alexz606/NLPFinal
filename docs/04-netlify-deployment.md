@@ -91,7 +91,7 @@ docs/
 
 **`requirements.txt`**
 ```text
-nltk==3.10.4
+nltk==3.9.4   # = Pyodide 314.0.8's built-in nltk (3.10.x fails in Pyodide)
 spacy==3.8.18
 en_core_web_sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
 ```
@@ -142,15 +142,16 @@ en_core_web_sm @ https://github.com/explosion/spacy-models/releases/download/en_
 ```
 
 ### Optional Pyodide "Analyze your own text"
+> **Updated 2026-12-01 (verified in real Pyodide):** Pyodide 314 requires a **module** worker (classic `importScripts` workers are no longer supported), and its built-in nltk is **3.9.4**, so the build pins `nltk==3.9.4` too. Full, tested version: `knowledge/pyodide-engineer/web-worker.md`.
 ```js
-// worker.js
-importScripts("https://cdn.jsdelivr.net/pyodide/v0.28.0/full/pyodide.js"); // pin an exact, current version
+// site/worker.mjs — created with: new Worker("/worker.mjs", { type: "module" })
+import { loadPyodide } from "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.mjs";
 const py = await loadPyodide();
-await py.loadPackage("nltk");
+await py.loadPackage("nltk");                                   // nltk 3.9.4 + regex
 const zip = await (await fetch("/pyodide/nltk_data.zip")).arrayBuffer();
-py.unpackArchive(zip, "zip", { extractDir: "/nltk_data" });
-py.runPython(`import nltk; nltk.data.path.insert(0, "/nltk_data")`);
-// reuse pipeline/nltk_features.py (fetch it as text, then py.runPython) so the same code runs in the build and in the browser
+py.unpackArchive(zip, "zip", { extractDir: "/home/pyodide" });  // zip contains nltk_data/...
+py.runPython(`import nltk; nltk.data.path.insert(0, "/home/pyodide/nltk_data")`);
+// then write pipeline/nltk_features.py into py.FS and import it, so the same code runs in the build and in the browser
 ```
 Design `pipeline/nltk_features.py` to **import only NLTK and the standard library** so the same file runs in both places. Keep spaCy code in a separate module.
 

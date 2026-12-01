@@ -19,6 +19,7 @@ These docs give the agent team the background it needs before building. Research
 | 3 | [03-datasets.md](03-datasets.md) | The free public **review dataset** for evaluating sentiment (NLTK `movie_reviews` + `sentence_polarity`, with IMDB 50k as an option), and where to get **public-domain speeches and lyrics** legally. |
 | 4 | [04-netlify-deployment.md](04-netlify-deployment.md) | Exactly what Netlify can and cannot run (build-time Python ✅, Functions = JS/TS/Go only ❌ Python, Edge = Deno, Pyodide = NLTK ✅ / spaCy ❌). Recommended architecture, `netlify.toml`, `requirements.txt`, and the JSON contract. |
 | 5 | [expert-roster.md](expert-roster.md) | The 12 agents needed to design, build, test and deploy the app (including the required NLTK and spaCy experts, an orchestrator and a meta agent), and the skills each one needs and shares. |
+| 6 | [agent-brains.md](agent-brains.md) | The 12 agents as Claude Code subagents: names, models, personalities and preloaded skills. See also `../CLAUDE.md` and `../knowledge/`. |
 
 ## Key decisions (TL;DR)
 
@@ -32,7 +33,7 @@ These docs give the agent team the background it needs before building. Research
 5. **Richness metric:** **MATTR (window 50)** per section, because plain TTR is biased by text length. Also show TTR, hapax ratio and lemma types for the whole text.
 6. **Evaluation dataset:** NLTK `movie_reviews` (2,000 docs) and `sentence_polarity` (10,662 snippets). VADER baselines are 0.635/0.679 and 0.612. Show them in an "About the model" panel.
 7. **Texts:** US-government speeches (NLTK `inaugural`, 60 addresses up to 2025; `state_union`), pre-1931 speeches from Gutenberg, and **only public-domain lyrics** (traditional, folk, hymns, anthems, US works published by 1930). Never modern copyrighted lyrics.
-8. **Versions to pin:** `nltk==3.10.4`, `spacy==3.8.18`, `en_core_web_sm 3.8.0` (wheel URL in `requirements.txt`), `PYTHON_VERSION=3.12`.
+8. **Versions to pin:** `nltk==3.9.4` (updated: matches Pyodide; see `knowledge/nltk-expert/versions-and-pyodide-parity.md`), `spacy==3.8.18`, `en_core_web_sm 3.8.0` (wheel URL in `requirements.txt`), `PYTHON_VERSION=3.12`.
 
 ## Known gotchas for the build agents
 

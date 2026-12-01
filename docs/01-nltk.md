@@ -2,7 +2,8 @@
 
 **Role in the app:** NLTK is the *counting and scoring* layer. It covers tokenizing, stopword filtering, vocabulary-richness metrics, frequency distributions, collocations, and **VADER sentiment per sentence and per section**. It also ships the public-domain speech corpora and the review datasets we use (see [03-datasets.md](03-datasets.md)).
 
-- Library: `nltk` **3.10.4** (PyPI, Apache-2.0, Python ≥ 3.10). It is pure Python, so it also installs in the browser via Pyodide/micropip. See [04-netlify-deployment.md](04-netlify-deployment.md).
+- Library: `nltk` **3.10.4** at research time. **The project pins 3.9.4** to match Pyodide (see `knowledge/nltk-expert/versions-and-pyodide-parity.md`); outputs below are identical on 3.9.4.
+- Original note: (PyPI, Apache-2.0, Python ≥ 3.10). It is pure Python, so it also installs in the browser via Pyodide/micropip. See [04-netlify-deployment.md](04-netlify-deployment.md).
 - Everything below was **run and checked** on 2026-12-01 with nltk 3.10.4 / Python 3.13.
 
 ---
