@@ -7,6 +7,7 @@ const main = document.getElementById("main");
 const SUFFIX = "Speech & Lyrics Analyzer";
 const NAV = { library: "nav-library", analyze: "nav-analyze", about: "nav-about", resources: "nav-resources" };
 let token = 0;
+let firstRoute = true;
 
 function parseRoute() {
   const hash = location.hash.replace(/^#/, "") || "/";
@@ -33,6 +34,8 @@ function markNav(name) {
 
 async function route() {
   const my = ++token;
+  const initial = firstRoute;
+  firstRoute = false;
   const r = parseRoute();
   destroyAllCharts();
   main.replaceChildren();
@@ -43,8 +46,7 @@ async function route() {
       if (my !== token) return;
       document.title = `${name} · ${SUFFIX}`;
       h1.setAttribute("tabindex", "-1");
-      h1.focus({ preventScroll: true });
-      window.scrollTo(0, 0);
+      if (!initial) { h1.focus({ preventScroll: true }); window.scrollTo(0, 0); }
     },
   };
   try {

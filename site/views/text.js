@@ -33,7 +33,7 @@ export async function render(main, ctx, id) {
     clear(holder);
     const isReview = data.group === "reviews";
     const { title, sub } = isReview ? cardTitle({ group: "reviews", title: data.title, id: data.id }) : { title: data.title, sub: [data.author, data.year].filter((v) => v !== null && v !== undefined).join(" · ") };
-    const h1 = el("h1", { text: title, tabindex: "-1", testid: "text-title" });
+    const h1 = el("h1", { tabindex: "-1", testid: "text-title" }, title, isReview ? sr(` (${data.title})`) : null);
     holder.append(
       el("p", {}, el("a", { href: "#/", text: "← Back to Library" })),
       h1,
