@@ -6,8 +6,8 @@ user-invocable: false
 
 # Browser performance
 
-- The Library and Review views must not load Pyodide. Load it only on the Analyze view (dynamic `import()` / worker creation on demand).
-- Expect a one-time Pyodide + nltk + data download of several MB and ~4 s startup (verified ~3.7 s in Node); show progress.
+- Library, Text detail, About and Resources must not load Pyodide. The Analyze view imports `pyodide-client.js` and calls `warmUp()` when it opens (worker created on demand).
+- Expect a one-time Pyodide + nltk download of several MB from jsDelivr plus our 191 KB `nltk_data.zip`; cold start measured 4.7 s in headless Chrome (3.2 s in Node). Show progress stages.
 - Cache: Netlify's default `Cache-Control: public, max-age=0, must-revalidate` is fine for HTML/JSON; content-hashed assets can be `max-age=31536000, immutable`.
 - Chart.js: pass pre-parsed data and `parsing: false`, `animation: false` for big series.
 - Measure with Lighthouse on a deploy preview; performance score >= 90 on the Library view.

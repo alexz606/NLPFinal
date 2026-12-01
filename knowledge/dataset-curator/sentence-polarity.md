@@ -15,7 +15,7 @@ sp.sents(categories="pos")[:2]   # lists of tokens
 ```
 
 ## Use in the project
-Sentence-level evaluation of VADER (our scoring unit is the sentence). Verified baseline: compound ≥ 0 → positive gives **0.612** accuracy on all 10,662 snippets.
+Reference sentence-level evaluation of VADER (our scoring unit is the sentence): `dataset.eval_sentences()` returns the raw stripped lines, `eval.json` result `sentence_polarity_full`. Verified baseline: compound ≥ 0 → positive gives **0.612** accuracy on all 10,662 snippets (first build: 0.6118; raw lines and joined tokens give the same).
 
 ## Citation and license
 - Pang, B. & Lee, L. (2005). *Seeing stars: Exploiting class relationships for sentiment categorization with respect to rating scales.* Proceedings of the ACL.

@@ -12,6 +12,6 @@ Read this index first. Notes are condensed from docs.netlify.com (fetched 2026-1
 
 Checklist before every release:
 1. `netlify.toml` validates against the published schema.
-2. The build log shows `PYTHON_VERSION` 3.12, `pip install -r requirements.txt` succeeded, and `nltk==3.9.4`.
-3. The build prints the data size report, under budget.
+2. The build log shows `PYTHON_VERSION` 3.13, `pip install -r requirements.txt` succeeded (including `nltk==3.9.4`, `spacy==3.8.18`, `en_core_web_sm` 3.8.0 and `jsonschema==4.26.0`), and the `nltk.data.find` guard printed `nltk_data OK`.
+3. The build runs `pipeline.build`, `pipeline.evaluate` and `pipeline.bundle_pyodide`, and prints the data size report, under budget.
 4. The deploy preview loads the Library, a Review and the Analyze view.

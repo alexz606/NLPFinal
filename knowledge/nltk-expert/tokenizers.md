@@ -32,10 +32,11 @@ word_tokenize("The acting was not great, but the soundtrack is AMAZING!")
 | `TweetTokenizer` | Informal text, emoticons, hashtags; `reduce_len=True` shortens "sooooo" |
 | `blankline_tokenize` | Splits on blank lines → paragraphs (used for sectioning) |
 
-## Project rules
-- For richness and frequency: lowercase, keep `token.isalpha()`.
+## Project rules (as built)
+- Sentences: `sections.split` uses `PunktTokenizer("english").span_tokenize(block)` per blank-line block (speech, review), so char offsets are exact; lyrics use non-empty lines instead.
+- Words: `word_tokenize(sentence_text)`, lowercase, keep `token.isalpha()`. Hyphenated compounds (`well-made`) and numbers drop out: a team decision, documented in the module docstring.
 - For VADER: pass the **original sentence string** (VADER does its own tokenizing and uses case and punctuation).
-- `movie_reviews`: use the corpus reader (`movie_reviews.sents(fileid)` gives lists of tokens per line) or split `raw()` on newlines. Don't re-run Punkt on it.
+- `movie_reviews` sample texts arrive detokenized (`dataset.detokenize_review`), so they go through the same Punkt path as any text. For evaluation, `sentiment_only(text, "review")` uses that path too.
 
 ## Sources
 - https://www.nltk.org/api/nltk.tokenize.html

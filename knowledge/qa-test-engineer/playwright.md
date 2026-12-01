@@ -1,43 +1,33 @@
 # Playwright end-to-end tests (playwright.dev)
 
-## Setup (Installation)
+## Our setup (as built)
+- `e2e/` is a small Node package: `playwright` (the **library**, 1.63.0) + `@axe-core/playwright`, run by Node's built-in test runner, not `@playwright/test`.
 ```bash
-npm init playwright@latest
-npx playwright test
-npx playwright test tests/example.spec.ts     # one file
+(cd e2e && npm ci)                                   # once; never `playwright install` in the sandbox
+node --test e2e/                                     # starts its own static server of site/
+BASE_URL=http://localhost:8080/ node --test e2e/     # use an existing server or a deploy preview URL
+OFFLINE=1 node --test e2e/                           # skip CDN-dependent tests (Pyodide, Chart.js) with a reason
+CHROMIUM_PATH=/usr/bin/google-chrome node --test e2e/   # use a preinstalled browser
 ```
-`playwright.config` "centralizes configuration: target browsers, timeouts, retries, projects, reporters and more."
-In this repo's cloud sandbox, Chromium and Playwright are preinstalled: don't run `playwright install`, and pass `--trace off` unless debugging.
+- `e2e/helpers.mjs`: `startServer()` (serves `site/`, or returns `BASE_URL`), `launch()` (headless Chromium, `--no-sandbox`), `CDN_SKIP`.
+- Files: `app.test.mjs` (flows), `a11y.test.mjs` (axe), `headers.test.mjs` (Netlify headers; needs a deploy preview `BASE_URL`).
+- Known gap (review B1 in `docs/reviews/netlify-deploy-engineer-on-qa-test-engineer.md`): data-dependent specs read the local `site/data`, so a run against a preview must not depend on a local build.
 
-## Serving the static site (Web server)
-```ts
-// playwright.config.ts
-export default defineConfig({
-  webServer: {
-    command: "python -m http.server 8080 -d site",
-    url: "http://localhost:8080",
-    reuseExistingServer: !process.env.CI,
-  },
-  use: { baseURL: process.env.BASE_URL ?? "http://localhost:8080" },
-});
-```
-Set `BASE_URL` to the Netlify Deploy Preview URL to test the real deploy.
+## Library API essentials (playwright.dev › Library)
+- `const browser = await chromium.launch(); const page = await browser.newPage(); await page.goto(url);`
+- Locators auto-wait: `page.getByTestId("analyze-submit")`, `page.getByRole("button", { name: "Analyze" })`. The library has no `expect`; assert with `node:assert` after `await locator.waitFor()` or `page.waitForFunction(...)`.
+- Avoid fixed sleeps; wait for a test id, a role or a network response.
 
-## Best practices (Best Practices)
-- Test user-visible behavior; use locators like `page.getByRole("button", { name: "Analyze" })`.
-- "Locators come with auto waiting and retry-ability."
-- Web-first assertions: `await expect(page.getByRole("heading", { name: /tone/i })).toBeVisible()`.
-- Avoid fixed sleeps.
-
-## Our core specs
-1. Library loads, lists ≥ 1 review, filter by positive/negative works.
-2. Review page: tone chart canvas has an `aria-label`; the data table has as many rows as sections; the entities panel shows a list or the empty message.
-3. Analyze: type "Great cast. Terrible plot!", click Analyze, wait (timeout 60 s) for results. Expect two sentences with tones `+0.62` and `−0.53` (from the verified Pyodide run: 0.6249, −0.5255).
-4. About: accuracy numbers match `eval.json`.
-5. Keyboard: Tab through the Analyze form and submit with Enter.
+## Our core specs (as built)
+1. Library `#/`: a card per text in its group (`library-group-<groupId>`, `text-card-<id>`), nav and footer links; **no** request to the Pyodide CDN.
+2. Text detail `#/text/<id>`: panels and data tables; sentence list via `textContent`; charts render when Chart.js loads; unknown id → `not-found`.
+3. About and Resources: `eval-table`, `confusion-matrix` match `eval.json`; Resources links are https and open safely.
+4. Analyze `#/analyze`: form, `spacy-unavailable`, empty submit error, Pyodide warms up on open; polite `analyze-status`; > 20,000 chars rejected; live result equals CPython (`tests/fixtures/live_expected.json`); user text never parsed as HTML. Timeout 120 s for the first run.
+5. Keyboard: Tab reaches the nav links with a visible focus ring.
 
 ## Sources
-- https://playwright.dev/docs/intro
-- https://playwright.dev/docs/test-webserver
+- https://playwright.dev/docs/library
+- https://playwright.dev/docs/locators
 - https://playwright.dev/docs/best-practices
-- https://playwright.dev/docs/writing-tests
+- https://nodejs.org/api/test.html
+- `e2e/`, `docs/plan.md` §6, §8

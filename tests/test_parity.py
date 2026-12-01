@@ -114,3 +114,20 @@ def test_parity_known_baseline(pyodide_out):
                                     ([1, 2], [1], False)])
 def test_diff_helper_detects_differences(a, b, ok):
     assert (not list(diff(a, b))) is ok
+
+
+def test_browser_zip_contents():
+    """The browser bundle holds only the allowed NLTK data, never the review corpora, and stays small."""
+    import zipfile
+    zp = ROOT / "site/pyodide/nltk_data.zip"
+    assert zp.exists(), "run: python -m pipeline.bundle_pyodide --nltk-data ./nltk_data --site site"
+    with zipfile.ZipFile(zp) as z:
+        assert z.testzip() is None
+        names = z.namelist()
+    assert names
+    assert all(n.startswith("nltk_data/") for n in names), names
+    assert not any(("movie_reviews" in n) or ("sentence_polarity" in n) for n in names), names
+    allowed = ("nltk_data/corpora/stopwords/", "nltk_data/sentiment/vader_lexicon", "nltk_data/tokenizers/punkt_tab/")
+    stray = [n for n in names if not n.startswith(allowed)]
+    assert not stray, f"entries outside the allowlist: {stray}"
+    assert zp.stat().st_size <= 1_000_000, zp.stat().st_size

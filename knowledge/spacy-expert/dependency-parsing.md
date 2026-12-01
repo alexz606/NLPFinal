@@ -15,7 +15,10 @@ spaCy's parser assigns each token a syntactic head and a relation label. It also
 - Finding a verb with a subject: go **from below**. Iterate tokens, find `dep_ == "nsubj"`, and take `.head` (the docs label this "good"; searching from the verb down is "less good").
 - `doc.sents` comes from the parse.
 
-## Features for reviews
+## What ships: aspects
+`extract` builds **aspects**: noun chunks whose root is NOUN/PROPN with at least one `amod` adjective (or VBG/VBN participle) child, plus conjuncts, plus `acomp` of a copular verb (`be, seem, become, remain, look, feel, sound`) whose `nsubj` is the root. `aspect` = compound children + root lemma; `phrase` = most frequent modifier + aspect ("amazing grace"). Cap 20. Subject-verb-object triples below are background, not shipped.
+
+## Background: features for reviews
 ```python
 def svo(doc):
     for tok in doc:
@@ -37,7 +40,7 @@ Verified on *"Jack Nicholson delivers a brilliant performance, but the weak scri
 - Entity context: `ent.root.head.lemma_` (e.g. "nicholson" → "deliver").
 
 ## Accuracy
-en_core_web_sm 3.8.0: UAS 0.918, LAS 0.899 (on cased news/web text). Expect worse on lowercased `movie_reviews`; treat dependency features as optional.
+en_core_web_sm 3.8.0: UAS 0.918, LAS 0.899 (on cased news/web text). Expect worse on lowercased `movie_reviews` and on poetry (inverted word order in hymns).
 
 ## Sources
 - https://spacy.io/usage/linguistic-features#dependency-parse

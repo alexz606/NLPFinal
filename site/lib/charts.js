@@ -77,14 +77,31 @@ const neutralBand = {
     ctx.save();
     ctx.fillStyle = token("--band");
     ctx.fillRect(chartArea.left, y1, chartArea.right - chartArea.left, y2 - y1);
+    ctx.restore();
+  },
+  // The label sits at the left end, just above the band, drawn over the bars. If a bar would run through it,
+  // the label is dropped: the HTML legend already says "Neutral (between -0.05 and +0.05)".
+  afterDatasetsDraw(chart) {
+    const { ctx, chartArea, scales } = chart;
+    const y1 = scales.y.getPixelForValue(0.05);
+    ctx.save();
     ctx.font = `12px ${window.Chart.defaults.font.family}`;
-    ctx.textAlign = "right";
-    ctx.textBaseline = "bottom";
     const w = ctx.measureText("neutral").width;
-    ctx.fillStyle = token("--surface");
-    ctx.fillRect(chartArea.right - w - 8, y1 - 16, w + 8, 14);
-    ctx.fillStyle = token("--ink-muted");
-    ctx.fillText("neutral", chartArea.right - 4, y1 - 2);
+    const box = { l: chartArea.left + 2, r: chartArea.left + 6 + w, t: y1 - 16, b: y1 };
+    const hit = chart.getDatasetMeta(0).data.some((bar) => {
+      const p = bar.getProps(["x", "y", "base", "width"], true);
+      const x1 = p.x - p.width / 2;
+      const x2 = p.x + p.width / 2;
+      const top = Math.min(p.y, p.base);
+      const bottom = Math.max(p.y, p.base);
+      return x2 > box.l && x1 < box.r && bottom > box.t && top < box.b;
+    });
+    if (!hit && box.t > chartArea.top) {
+      ctx.textAlign = "left";
+      ctx.textBaseline = "bottom";
+      ctx.fillStyle = token("--ink-muted");
+      ctx.fillText("neutral", chartArea.left + 4, y1 - 2);
+    }
     ctx.restore();
   },
 };
@@ -191,7 +208,8 @@ export function varietyChartConfig(model) {
           categoryPercentage: 0.9,
           order: 2,
         },
-        {
+        // With one part the whole-text line has nothing to span, so it is left out (the summary says the value).
+        ...(rows.length > 1 && overall !== null ? [{
           type: "line",
           data: rows.map(() => overall),
           borderColor: token("--ink-muted"),
@@ -200,7 +218,7 @@ export function varietyChartConfig(model) {
           pointRadius: 0,
           pointHoverRadius: 0,
           order: 1,
-        },
+        }] : []),
       ],
     },
     options: {
@@ -235,8 +253,8 @@ export function varietyChartConfig(model) {
         y: {
           min: 0,
           max: 1,
-          title: { display: true, text: "Vocabulary variety (0 repeats a lot, 1 never repeats)" },
-          ticks: { stepSize: 0.25 },
+          title: { display: true, text: ["Vocabulary variety", "(0 repeats a lot, 1 never)"], font: { size: 12 } },
+          ticks: { stepSize: 0.25, callback: (v) => String(Number(Number(v).toFixed(2))) },
         },
       },
     },

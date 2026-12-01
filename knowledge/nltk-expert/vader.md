@@ -34,16 +34,18 @@ sia.polarity_scores("I loved it.")          # {'neg': 0.0, 'neu': 0.204, 'pos': 
 | "Worst ending ever." | -0.6249 |
 
 ## How we apply it
-1. Split the review into sentences (or use `movie_reviews` lines).
-2. `polarity_scores` per sentence → store `compound` per sentence.
-3. Section score = mean of its sentences' compounds. Review score = mean of all sentences.
+1. Sentences come from `sections.split(text, kind)` (Punkt sentences, or lines for lyrics).
+2. `polarity_scores` per sentence on the original-case text → `compound` and label per sentence.
+3. Section: `compound_mean`, label, `n_sentences`, `pos_share`/`neu_share`/`neg_share`. Document: `compound_mean` = mean of all sentence compounds. Method name `vader_sentence_mean`.
+4. `sentiment_only(text, kind)` returns the same block for `pipeline/evaluate.py`.
 
-Measured on `movie_reviews` (2,000 docs): whole-document compound ≥ 0 → **0.635** accuracy; mean of sentence compounds ≥ 0.1 → **0.679**. On `sentence_polarity`: **0.612**.
+Measured on all 2,000 `movie_reviews`: whole-document compound ≥ 0 → **0.635**; mean of sentence compounds ≥ 0.1 → **0.682** (first build; 0.679 in research). On `sentence_polarity`: **0.612**. On the seeded 200-review sample (the app's headline): 0.660.
 
 ## Known weaknesses
 - Built for short social-media text: long reviews dilute and plot summaries add noise.
 - Sarcasm, domain meaning ("unpredictable" is good for plots), comparisons ("better than the first one").
 - `movie_reviews` is lowercased, so the ALL-CAPS rule never fires on it.
+- Speeches and hymns use archaic or formal wording the lexicon wasn't built for; present scores as lexicon-based tone.
 
 ## Sources
 - https://www.nltk.org/howto/sentiment.html

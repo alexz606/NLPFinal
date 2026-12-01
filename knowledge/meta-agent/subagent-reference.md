@@ -1,7 +1,7 @@
 # Subagent file reference (code.claude.com/docs/en/sub-agents)
 
 ## File
-`.claude/agents/<name>.md` (project scope). YAML frontmatter between `---` lines, then the Markdown body, which "becomes the system prompt that guides the subagent's behavior". Subagents get this prompt plus environment details, **not** the Claude Code system prompt. Claude Code watches `.claude/agents/` and picks up edits within seconds.
+`.claude/agents/<name>.md` (project scope). YAML frontmatter between `---` lines, then the Markdown body, which "becomes the system prompt that guides the subagent's behavior". Subagents get this prompt plus environment details, **not** the Claude Code system prompt. Claude Code watches `.claude/agents/` and picks up edits within seconds. **Observed here:** if `.claude/agents/` didn't exist when the session started, the project agents don't load until a new session is started.
 
 ## Frontmatter fields we use
 | Field | Notes from the docs |

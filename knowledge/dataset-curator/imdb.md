@@ -1,4 +1,6 @@
-# IMDB Large Movie Review Dataset (Maas et al., 2011), optional
+# IMDB Large Movie Review Dataset (Maas et al., 2011): NOT USED
+
+**Status:** the plan (`docs/plan.md`) uses no IMDB data. The cased entity showcase is covered by the inaugural speeches and songs. Keep this note only as background in case the lead reconsiders.
 
 From the Hugging Face dataset card (`stanfordnlp/imdb`):
 > "This is a dataset for binary sentiment classification containing substantially more data than previous benchmark datasets. We provide a set of 25,000 highly polar movie reviews for training, and 25,000 for testing. There is additional unlabeled data for use as well."

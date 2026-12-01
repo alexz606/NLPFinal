@@ -23,7 +23,7 @@ Rules from the docs:
 await pyodide.loadPackage("nltk");   // nltk 3.9.4 + regex, no micropip needed
 ```
 - No micropip (saves a download, avoids version drift).
-- Our own module `nltk_features.py` is plain source: fetch it as text and write it to the filesystem (or `runPython` it). It isn't a package.
+- Our own code is plain source, not a wheel: the worker fetches `site/py/pipeline/files.json`, then each listed `.py` file, and writes them to `/home/pyodide/pipeline/` so `from pipeline.nltk_features import analyze` works.
 
 ## Sources
 - https://pyodide.org/en/stable/usage/loading-packages.html

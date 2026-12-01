@@ -2,13 +2,15 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import AxeBuilder from "@axe-core/playwright";
-import { startServer, launch, newPage, route, siteBuilt, indexJson, CDN_SKIP } from "./helpers.mjs";
+import { startServer, launch, newPage, route, siteBuilt, checkRemote, indexJson, CDN_SKIP } from "./helpers.mjs";
 
 let server, browser;
 before(async () => {
   const nb = siteBuilt();
   assert.equal(nb, null, nb ?? "");
   server = await startServer();
+  const remote = await checkRemote(server.base);
+  assert.equal(remote, null, remote ?? "");
   browser = await launch();
 });
 after(async () => {
@@ -40,7 +42,7 @@ for (const [hash, ready] of VIEWS) {
 }
 
 test("axe: every library text detail page", { skip: CDN_SKIP, timeout: 180000 }, async () => {
-  for (const t of indexJson().texts) await scan(`/text/${t.id}`, "text-title");
+  for (const t of (await indexJson()).texts) await scan(`/text/${t.id}`, "text-title");
 });
 
 test("axe: analyze view with a live result", { skip: CDN_SKIP, timeout: 120000 }, async () => {

@@ -21,6 +21,9 @@ Our use:
   | `LookupError: Resource punkt_tab not found` | `NLTK_DATA` not set for the pipeline step, or the downloader step skipped |
   | Python version mismatch | `runtime.txt` with a `python-` prefix, or a conflicting UI setting (`netlify.toml` wins) |
   | Page 404 for `/data/...` | Output written outside `site/` (the publish dir) |
+  | `nltk_data OK` guard fails, or `LookupError` in a later step | The downloader failed silently (`-e` does not make it exit non-zero). Re-run the deploy; check the guard output first |
+  | `pip install` fails fetching `en_core_web_sm` from github.com | GitHub outage or rate limit. There is no mirror. Re-run the deploy later; no code change fixes it |
+  | `ModuleNotFoundError: jsonschema` at `pipeline.build` | `jsonschema` missing from `requirements.txt` (it is a runtime dependency) |
 
 ## Sources
 - https://docs.netlify.com/deploy/deploy-types/deploy-previews/

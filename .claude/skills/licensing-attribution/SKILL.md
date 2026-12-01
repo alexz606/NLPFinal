@@ -6,9 +6,10 @@ user-invocable: false
 
 # Licensing attribution
 
-- `movie_reviews` and `sentence_polarity`: CC BY 4.0 (NLTK data index). Attribute Bo Pang and Lillian Lee and cite the ACL 2004 / 2005 papers.
-- `vader_lexicon`: MIT (Hutto & Gilbert). NLTK: Apache-2.0. spaCy and `en_core_web_sm`: MIT (model trained on OntoNotes 5). Pyodide: MPL-2.0.
-- IMDB (Maas 2011): HF license "other". Cite the paper; don't redistribute the raw dataset on the site.
+- Inaugural addresses (NLTK `inaugural`): US government works, public domain (17 U.S.C. § 105); the corpus README has no license text, so this is our reading. Songs: public domain by publication date (1779, 1814, 1911 text, 1873); typed by hand, not yet checked against a scan.
+- `movie_reviews` and `sentence_polarity`: CC BY 4.0 (NLTK data index). Attribute Bo Pang and Lillian Lee, cite the ACL 2004 / 2005 papers, link the license, say the text was detokenized.
+- `vader_lexicon`: MIT (Hutto & Gilbert). NLTK: Apache-2.0 (Bird, Klein & Loper). spaCy and `en_core_web_sm`: MIT (model trained on OntoNotes 5). Pyodide: MPL-2.0. Chart.js: MIT.
+- Only cite URLs you verified; otherwise `null` plus a text citation.
 - The deployed Netlify site is public redistribution. Put an "Data & credits" section in the app and a `CITATION` / credits block in the README.
 - No copyrighted lyrics, scraped reviews or third-party text without a clear license.
 

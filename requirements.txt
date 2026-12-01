@@ -3,6 +3,13 @@
 nltk==3.9.4
 spacy==3.8.18
 # spaCy pipeline package: install the wheel directly, not via `spacy download`.
+# The wheel is fetched from GitHub Releases during the Netlify build. A GitHub outage or rate
+# limit fails the build. There is no mirror in this repo.
+# sha256 of en_core_web_sm-3.8.0-py3-none-any.whl (12,806,118 bytes), downloaded 2026-12-01:
+#   1932429db727d4bff3deed6b34cfc05df17794f4a52eeb26cf8928f7c1a0fb85
+# Not enforced with --hash: pip turns on hash-checking for every requirement once one line has
+# a hash, so a hash on this line alone fails the install (verified). Enforcing it needs hashes
+# for all transitive dependencies too (a full lock file), which is a separate decision.
 en_core_web_sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
-# Used by pipeline/build.py to validate the JSON output against schema/.
+# Runtime dependency: pipeline/build.py validates the JSON output against schema/ at build time.
 jsonschema==4.26.0

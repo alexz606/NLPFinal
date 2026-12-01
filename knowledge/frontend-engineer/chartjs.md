@@ -3,8 +3,10 @@
 ## Setup (Getting started)
 ```html
 <div class="chart-box"><canvas id="sentimentChart"></canvas></div>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.1/dist/chart.umd.min.js" defer></script>
+<script type="module" src="app.js"></script>
 ```
+As built: the UMD script with `defer`, before the module. `lib/charts.js` renders only the data table if `window.Chart` is missing (CDN blocked or offline).
 The docs' quick start uses `https://cdn.jsdelivr.net/npm/chart.js` (latest); **pin an exact version** in production. As an ES module: `import { Chart } from "https://cdn.jsdelivr.net/npm/chart.js@4.6.1/+esm"` or register only the needed components.
 
 ```js

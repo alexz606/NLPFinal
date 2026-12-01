@@ -35,11 +35,16 @@ finder.score_ngrams(bigram_measures.raw_freq)    # [(pair, score), ...]
 - Trigrams: `TrigramCollocationFinder` + `TrigramAssocMeasures`; 4-grams: `QuadgramCollocationFinder`.
 - `BigramCollocationFinder.from_words(tokens, window_size=5)` finds non-adjacent pairs.
 
-## Settings for this project
-| Scope | freq filter | measure |
-|---|---|---|
-| One review (~790 tokens) | 2 | `likelihood_ratio` |
-| Whole corpus / all positive vs all negative | 5 | `pmi` (after the filter) and `likelihood_ratio` |
+## Settings for this project (as built in `nltk_features._collocations`)
+```python
+finder = BigramCollocationFinder.from_documents(sentence_token_lists)   # one list per sentence
+finder.apply_freq_filter(2)
+finder.apply_word_filter(lambda w: len(w) < 3 or w in stopwords_en)
+scored = finder.score_ngrams(BigramAssocMeasures.likelihood_ratio)
+# rows {phrase, words, count, score(3 dp)}, sorted score desc then phrase asc, top 10
+```
+- **Per sentence:** `from_documents` treats each sentence as its own document, so no bigram spans a sentence (or stanza line) boundary. One text only; there are no corpus-level collocations.
+- Tokens are the lowercased `isalpha()` words from `word_tokenize(sentence)`.
 
 Verified on Lincoln 1861 (from our first research run): PMI with filter 3 gave `(expressly, say), (plainly, written), (united, states), (national, constitution)`.
 

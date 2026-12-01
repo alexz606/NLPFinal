@@ -20,7 +20,7 @@ for chunk in doc.noun_chunks:
 ### Project rules
 - Drop chunks whose root is a pronoun (`chunk.root.pos_ == "PRON"`: "i", "it", "you").
 - Normalize for counting: drop determiners and possessive pronouns at the start, lowercase, lemmatize the root (`"the best performances"` → `"best performance"`).
-- Store top 25 per review: `{"text", "count", "sections"}`.
+- Store top 25 per text: `{"text", "count", "sections"}`, count desc then text asc.
 
 ## Lemmas (spacy.io › Linguistic Features › Lemmatization)
 - English pipelines include a rule-based `Lemmatizer`: `nlp.get_pipe("lemmatizer").mode == "rule"`. It uses POS tags, so the tagger must run.
@@ -28,10 +28,8 @@ for chunk in doc.noun_chunks:
 - Lemma is `token.lemma_` (string).
 
 ### Handing lemmas to NLTK
-```python
-lemmas = [t.lemma_.lower() for t in doc if t.is_alpha]
-```
-Put this list in the per-review intermediate result; `nltk_features.lemma_richness(lemmas)` computes lemma types, lemma TTR and lemma MATTR. NLTK code stays spaCy-free.
+`spacy_features.lemmas(doc)`: skip punctuation and spaces, `lemma = t.lemma_.lower()`, keep if `lemma.isalpha()` (stopwords kept).
+The build passes it to `nltk_features.lemma_richness(lemmas)` → `{n_lemmas, n_lemma_types, ttr, root_ttr, mattr, mattr_window}`. NLTK code stays spaCy-free; live results have `lemma_richness: null`.
 
 ## Sources
 - https://spacy.io/usage/linguistic-features#noun-chunks

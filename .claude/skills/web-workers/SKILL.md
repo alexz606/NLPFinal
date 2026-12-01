@@ -6,11 +6,12 @@ user-invocable: false
 
 # Web workers
 
-- Create with `new Worker("/worker.mjs", { type: "module" })`; Pyodide 314 requires module workers.
-- Messages are copied (structured clone), not shared. Send plain objects only.
-- Protocol: request `{id, type: "analyze", text}`; responses `{id, type: "progress", stage, pct}`, `{id, type: "result", data}`, `{id, type: "error", message}`.
-- Start loading Pyodide when the user opens the Analyze view (or on first focus of the textarea), not on page load.
-- One worker per page; queue requests; never block the main thread.
+- `site/pyodide-client.js` creates `new Worker(new URL("./worker.mjs", import.meta.url), { type: "module" })` lazily on the first `warmUp()`/`analyzeText()`; one worker per page. All URLs relative.
+- Client API: `MAX_CHARS = 20000`, `isSupported()`, `warmUp(onProgress?) -> versions`, `analyzeText(text, kind, onProgress?) -> liveResult` (rejects with an `Error` that has `.code`).
+- Main → worker: `{id, type: "init"}`, `{id, type: "analyze", text, kind}` (`analyze` implies `init`; one request at a time, queued).
+- Worker → main: `{id, type: "progress", stage: "pyodide"|"nltk"|"data"|"module"|"analyze", pct, message}`, `{id, type: "ready", versions}`, `{id, type: "result", data}`, `{id, type: "error", code: "wasm_unsupported"|"load_failed"|"empty"|"too_long"|"python_error", message}`.
+- The Analyze view calls `warmUp()` when it opens, so Pyodide loads while the user types; no other view touches the client.
+- Messages are structured clones: the worker returns a JSON string from Python and `JSON.parse`s it, so numbers equal CPython's.
 
 ## Deeper reference
 - [`knowledge/pyodide-engineer/web-worker.md`](../../../knowledge/pyodide-engineer/web-worker.md)

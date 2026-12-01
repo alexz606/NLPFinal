@@ -139,3 +139,26 @@ def test_empty_message_exact():
     with pytest.raises(ValueError) as e:
         N.analyze("", "review")
     assert str(e.value) == "empty"
+
+
+def test_browser_portable_imports():
+    import ast
+    import pathlib
+    import sys
+    allowed = set(sys.stdlib_module_names) | {"nltk"}
+    banned = {"threading", "multiprocessing", "subprocess", "socket", "concurrent"}
+    root = pathlib.Path(__file__).resolve().parent.parent
+    for f in ("pipeline/nltk_features.py", "pipeline/sections.py"):
+        for node in ast.walk(ast.parse((root / f).read_text())):
+            if isinstance(node, ast.Import):
+                names = [a.name for a in node.names]
+            elif isinstance(node, ast.ImportFrom):
+                if node.level:
+                    assert node.module is None and [a.name for a in node.names] == ["sections"]
+                    continue
+                names = [node.module]
+            else:
+                continue
+            for n in names:
+                top = n.split(".")[0]
+                assert top in allowed and top not in banned, (f, n)

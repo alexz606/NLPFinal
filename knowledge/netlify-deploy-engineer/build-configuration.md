@@ -14,38 +14,24 @@
 - **Publish directory**: deploy-ready files. "Only files in the publish directory are deployed."
 - **Functions directory**: we don't have one.
 
-## Our file (planned; `pipeline.bundle_nltk_data` is a module the team will write)
-```toml
-"$schema" = "https://open-api.netlify.com/netlify.schema.json"
-
-[build]
-  publish = "site"
-  command = """
-    python -m nltk.downloader -d ./nltk_data punkt_tab stopwords vader_lexicon movie_reviews sentence_polarity && \
-    NLTK_DATA=./nltk_data python -m pipeline.build --out site/data && \
-    python -m pipeline.bundle_nltk_data --out site/pyodide/nltk_data.zip && \
-    mkdir -p site/py && cp pipeline/nltk_features.py pipeline/sections.py site/py/
-  """
-
-[build.environment]
-  PYTHON_VERSION = "3.12"
-
-[[headers]]
-  for = "/data/*"
-  [headers.values]
-    Cache-Control = "public, max-age=300"
-
-[[headers]]
-  for = "/pyodide/*"
-  [headers.values]
-    Cache-Control = "public, max-age=86400"
-```
+## Our file (as of the fix round, 2026-12-01; the repo's `netlify.toml` is the source of truth)
+- `PYTHON_VERSION = "3.13"` (lead decision; verified locally with Python 3.13.18). It floats within 3.13.x. Parity and golden tests catch output drift after a patch bump.
+- Command, one bash statement per line, each ending with `&&`:
+  1. `python -m nltk.downloader -e -d ./nltk_data punkt_tab stopwords vader_lexicon movie_reviews sentence_polarity inaugural`
+  2. `export NLTK_DATA=$PWD/nltk_data`
+  3. `python -c "... nltk.data.find(...) ..."` guard, which is the real check that data arrived
+  4. `python -m pipeline.build --out site/data` (writes JSON, validates against `schema/` with jsonschema)
+  5. `python -m pipeline.evaluate --out site/data/eval.json` (VADER evaluation, also part of the build)
+  6. `python -m pipeline.bundle_pyodide --nltk-data ./nltk_data --site site` (writes `site/pyodide/nltk_data.zip` and copies `site/py/pipeline/*.py`)
+- `-e` on the downloader only prevents the stdin prompt in CI. It does not make a failed download exit non-zero. Verified: unknown package = exit 0 with `-e`, and exit 1 with an EOF error without it. The `nltk.data.find` guard is what fails the build.
+- Headers: `/*` (`X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`), `/data/*` (`max-age=300`), `/pyodide/*` (`max-age=86400`). No Cache-Control on `/py/*` (see headers-caching.md).
+- No `[context.deploy-preview]` overrides: previews must build the same output as production.
 
 ## Deploy contexts
-`[context.production]` and `[context.deploy-preview]` can override `command` or `environment`. Example: a smaller dataset sample for previews (`SAMPLE_SIZE=40`) to speed up PR builds.
+`[context.production]` and `[context.deploy-preview]` can override `command` or `environment`. We don't do this, so previews match production.
 
 ## Ignore builds (docs › Ignore builds)
-`[build] ignore = "<command>"`: "An exit code of `1` indicates the contents have changed and the build process continues as usual. An exit code of `0` indicates that there are no changes and the build should stop." Docs example: `ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF packages/blog-1 packages/common"` (build only when those paths changed). For us: `ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF pipeline site requirements.txt netlify.toml"` skips docs-only commits. Optional.
+`[build] ignore = "<command>"`: "An exit code of `1` indicates the contents have changed and the build process continues as usual. An exit code of `0` indicates that there are no changes and the build should stop." Docs example: `ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF packages/blog-1 packages/common"` (build only when those paths changed). Not used by us yet. Option: `ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF pipeline site requirements.txt netlify.toml"` skips docs-only commits. Needs the lead's approval, since it changes when previews are built.
 
 ## Sources
 - https://docs.netlify.com/build/configure-builds/file-based-configuration/

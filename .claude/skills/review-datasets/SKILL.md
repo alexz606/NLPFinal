@@ -1,22 +1,22 @@
 ---
 name: review-datasets
-description: "The project's review datasets: NLTK movie_reviews (Pang & Lee 2004), sentence_polarity (Pang & Lee 2005), and optional IMDB 50k (Maas et al. 2011). Use when loading, sampling, describing or citing review data."
+description: "The project's texts and labelled data: the 13-text library (5 NLTK inaugural speeches, 4 public-domain songs, 4 movie_reviews samples) and the VADER evaluation data (seeded 200-review movie_reviews sample, full movie_reviews, sentence_polarity). Use when loading, sampling, describing or citing texts or evaluation data."
 user-invocable: false
 ---
 
-# Review datasets
+# Review datasets (library and evaluation data)
 
-- `movie_reviews`: 2,000 IMDb newsgroup reviews, 1,000 pos and 1,000 neg. Lowercased, one sentence per line (MXTERMINATOR). Labels come from the reviewer's explicit rating (e.g. >= 3.5/5 stars positive, <= 2/5 negative). CC BY 4.0 per the NLTK data index.
-- `sentence_polarity`: 5,331 positive and 5,331 negative Rotten Tomatoes snippets, lowercased. CC BY 4.0.
-- IMDB (`stanfordnlp/imdb` on Hugging Face): 25k train, 25k test, 50k unlabelled, cased, contains `<br />` tags. HF lists license "other". Optional and offline only; it is too big for the Netlify build.
-- App display set: a balanced, seeded sample of `movie_reviews` (e.g. 100 pos + 100 neg, seed 42). Evaluation uses the full sets.
-- Review IDs = NLTK fileids with `/` replaced by `__` (e.g. `pos__cv000_29590`).
+- Library (`data/corpus.json`, loaded by `pipeline/dataset.py::load_library`): 5 `inaugural` addresses (1789 Washington, 1865 Lincoln, 1933 Roosevelt, 1961 Kennedy, 2009 Obama; US government works), 4 public-domain songs in `data/lyrics/*.txt` (Amazing Grace, The Star-Spangled Banner, America the Beautiful, Home on the Range), 4 `movie_reviews` (2 pos, 2 neg).
+- Song texts were typed by hand and not yet checked against a scan; say so, never claim more.
+- `movie_reviews`: 2,000 lowercased, pre-tokenized reviews (1,000 pos, 1,000 neg), one sentence per line, CC BY 4.0. Display text = `detokenize_review(fileid)` (TreebankWordDetokenizer per line, joined by a space).
+- Evaluation headline: `eval_reviews("sample")` = 100 pos + 100 neg, `random.Random(42)`, sorted fileids. Reference: `eval_reviews("full")` (2,000) and `eval_sentences()` (all 10,662 `sentence_polarity` snippets, CC BY 4.0).
+- IMDB is not used. Raw corpora never ship to the browser.
 
 ## Deeper reference
+- [`knowledge/dataset-curator/library.md`](../../../knowledge/dataset-curator/library.md)
 - [`knowledge/dataset-curator/movie-reviews.md`](../../../knowledge/dataset-curator/movie-reviews.md)
 - [`knowledge/dataset-curator/sentence-polarity.md`](../../../knowledge/dataset-curator/sentence-polarity.md)
-- [`knowledge/dataset-curator/imdb.md`](../../../knowledge/dataset-curator/imdb.md)
 
 ## Sources
 - https://www.cs.cornell.edu/people/pabo/movie-review-data/
-- https://huggingface.co/datasets/stanfordnlp/imdb
+- https://www.nltk.org/howto/corpus.html

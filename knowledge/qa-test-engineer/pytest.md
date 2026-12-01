@@ -3,7 +3,7 @@
 ## Getting started
 - Install: `pip install -U pytest` (put the pinned version in `requirements-dev.txt`).
 - pytest finds `test_*.py` files and `test_*` functions; use plain `assert` (pytest rewrites it to show values on failure).
-- Run quietly: `pytest -q`; one test: `pytest tests/test_x.py::test_name`.
+- Run quietly: `python -m pytest tests -q` (venv active, `NLTK_DATA=$PWD/nltk_data`); one test: `python -m pytest tests/test_x.py::test_name`. `pytest.ini` sets `pythonpath = .`, so `import pipeline` works.
 
 ## Fixtures (How-to › fixtures)
 ```python
@@ -34,12 +34,17 @@ def test_vader_sign(sia, text, sign):
 ## What to test here
 | Test file | Checks |
 |---|---|
-| `test_sections.py` | paragraph rule, equal-chunk rule, 1-sentence input, empty input raises |
-| `test_nltk_features.py` | token/type counts on a hand-counted text; MATTR window edge cases; VADER signs; collocation filters |
-| `test_spacy_features.py` | entity grouping, pronoun chunks dropped, lemma list is lowercase alpha |
-| `test_schema.py` | every generated JSON file validates |
-| `test_golden.py` | one review's JSON equals `tests/golden/<id>.json` |
-| `test_eval.py` | accuracy within ±0.01 of 0.635 / 0.679 / 0.612 |
+| `test_sections.py` (nltk-expert) | offset invariant, paragraph/stanza rule, chunk formula, lyrics lines, empty text |
+| `test_nltk_features.py` (nltk-expert) | counts on a hand-counted text; MATTR < 50 words; label thresholds; collocation filters |
+| `test_spacy_features.py` (spacy-expert) | section mapping, pronoun filter, aspect "amazing grace", a `source: "ruler"` entity, caps and order |
+| `test_dataset.py` (dataset-curator) | manifest counts, seeded sample `200 100` twice, lyrics stanzas |
+| `test_schema_fixtures.py` (build) | fixtures valid incl. live `spacy: null`; mutated copies rejected |
+| `test_build.py` (build) | build runs, validates, deterministic |
+| `test_evaluate.py` (evaluation) | full document 0.635, sentence_polarity 0.612, full sentence_mean within 0.02 of 0.679 |
+| `test_site_data.py` (QA) | real `site/data` validates; budgets 100 KB / 80 KB / 5 MB |
+| `test_portable_imports.py` | `sections.py`/`nltk_features.py` import only stdlib + nltk |
+| `test_parity.py` (QA) | CPython == Pyodide (see parity-testing.md) |
+| `test_about_numbers.py`, `test_live_expected.py` | numbers in `about.json` match `eval.json`; `tests/fixtures/live_expected.json` (e2e reference) equals CPython now |
 
 ## Sources
 - https://docs.pytest.org/en/stable/getting-started.html

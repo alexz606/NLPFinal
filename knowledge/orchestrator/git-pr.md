@@ -11,7 +11,7 @@ Reviewers can **Comment**, **Approve** or **Request changes**. Required reviews 
 - PR description = the handoff note: Done / Contract changes / How to verify / Open questions / Next owner. UI PRs include a screenshot.
 - Merge to `main` only when: tests pass, the Deploy Preview builds and loads, and QA approves (orchestrator approves docs-only PRs).
 - Small PRs; one concern each.
-- Never commit generated output (`site/data/`, `site/pyodide/nltk_data.zip`, `nltk_data/`) or secrets. Add them to `.gitignore`.
+- Never commit generated output (`site/data/`, `site/py/`, `site/pyodide/nltk_data.zip`, `nltk_data/`, `node_modules/`) or secrets. They are in `.gitignore`.
 - Squash-merge to keep `main` readable.
 
 ## Recommended protection for `main`

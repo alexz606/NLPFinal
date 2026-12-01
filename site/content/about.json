@@ -31,7 +31,7 @@
       "id": "sentiment",
       "heading": "Sentiment (NLTK, VADER)",
       "paragraphs": [
-        "VADER gives each sentence a score called compound, from -1 (very negative) to +1 (very positive). A sentence is called positive at 0.05 or above, negative at -0.05 or below, and neutral in between.",
+        "VADER gives each sentence a score called compound, from -1 (very negative) to +1 (very positive). A sentence is called positive at 0.05 or above, negative at -0.05 or below, and neutral in between. That 0.05 rule is VADER's own label for a single sentence. The accuracy figures further down use different cut-offs: 0.1 on the average of a review's sentence scores, and 0 for a single snippet or a whole review scored in one go.",
         "A section's score is the average of its sentence scores. Averaging sentences works better than scoring a whole long text at once, because long texts mix praise and complaint."
       ]
     },
@@ -57,10 +57,11 @@
       "id": "evaluation",
       "heading": "How well does the sentiment work?",
       "paragraphs": [
-        "Accuracy is the share of reviews whose predicted label (positive or negative) matches the label the reviewer's own star rating gave them. Guessing would score 0.50.",
-        "Headline: VADER, averaging sentence scores, on a balanced sample of 200 movie reviews (100 positive, 100 negative, chosen with a fixed random seed). Result: 0.660 correct (132 of 200), 95% interval 0.592 to 0.722. It labelled 80% of the negative reviews correctly but only 52% of the positive ones; it leans negative. Scoring each whole review in one go instead gives 0.625 on the same sample.",
-        "The tables below are generated from the build's evaluation file and also show the whole 2,000-review set (0.681 with sentence averaging, 0.635 scoring whole reviews) and 10,662 review snippets (0.612) for reference.",
-        "The 0.1 cut-off used for the sentence-average method was chosen in earlier exploration on the same movie review data, not on separate held-out data. The reported accuracy for that method is therefore slightly optimistic. As a check, we re-chose the cut-off on the first five folds of the reviews (it came out at 0.06) and scored the other five: 0.668, against 0.671 for 0.1. The cut-off is not what drives the result.",
+        "Headline: VADER, averaging sentence scores, labels 0.660 of a balanced sample of 200 movie reviews correctly (132 of 200; 100 positive, 100 negative, chosen with a fixed random seed). Accuracy is the share of reviews whose predicted label (positive or negative) matches the label in the data; guessing would score 0.50. The 95% interval is 0.592 to 0.722, about plus or minus 6.5 points. The review is called positive at a fixed cut-off of 0.1 that we chose earlier on this same movie-review corpus, so the figure is slightly optimistic. On all 2,000 reviews the same method scores 0.682, and on folds 6-10 alone (1,000 reviews) 0.671.",
+        "The review labels come from the reviewer's own rating (explicit stars or a numeric score). For the 10,662 snippets the label is the critic's fresh or rotten verdict on Rotten Tomatoes, not a star rating.",
+        "On the sample, VADER labelled 80% of the negative reviews correctly but only 52% of the positive ones, so it leans negative. Scoring each whole review in one go (cut-off 0) gives 0.625 on the same sample. Both methods score the same detokenized review text, the text the app itself scores.",
+        "The tables below are generated from the build's evaluation file. They also show the whole 2,000-review set (0.682 with sentence averaging, 0.638 scoring whole reviews) and the 10,662 review snippets (0.612, cut-off 0) for reference.",
+        "Cut-off check: we re-chose the 0.1 cut-off on the first five folds of the reviews (it came out at 0.06) and scored the other five folds: 0.668, against 0.671 for 0.1. The cut-off is not what drives the result, but this is a check, not a clean held-out test.",
         "Where it goes wrong: on the sample, 48 positive reviews were called negative and 20 negative reviews were called positive. We did not tag a full error sample. Reading the eight examples shown in the tables (not a systematic count), the usual causes are plot summaries full of grim events inside a positive review, reviews that mix praise and complaint, figurative language (\"sucked my brains out\" as praise), and a final verdict that the word list cannot see."
       ]
     },
@@ -68,9 +69,9 @@
       "id": "data-credits",
       "heading": "Data and credits",
       "paragraphs": [
-        "Inaugural addresses: NLTK inaugural corpus, US government works, public domain. Songs: public-domain texts typed from the standard versions, each with a source note on its page.",
-        "Movie reviews and review snippets: Bo Pang and Lillian Lee (Sentiment Polarity Dataset v2.0, ACL 2004; Sentence Polarity Dataset v1.0, ACL 2005), CC BY 4.0. Shown text is detokenized for display.",
-        "VADER lexicon: Hutto and Gilbert (2014), MIT license. NLTK: Apache-2.0. spaCy and en_core_web_sm: MIT. Pyodide: MPL-2.0. See the Resources page for links."
+        "Inaugural addresses: NLTK inaugural corpus, compiled by Kathleen Ahrens from C-SPAN sources. We treat the speeches as US government works in the public domain. Songs: public-domain texts, typed by hand from the standard public-domain texts; each song's page shows its source note.",
+        "Movie reviews and review snippets: Bo Pang and Lillian Lee (Sentiment Polarity Dataset v2.0, ACL 2004; Sentence Polarity Dataset v1.0, ACL 2005), licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shown text is detokenized for display.",
+        "VADER lexicon: Hutto and Gilbert (2014), MIT license. NLTK (Bird, Klein and Loper): Apache-2.0. spaCy and en_core_web_sm (trained on OntoNotes 5): MIT. Chart.js: MIT. Pyodide: MPL-2.0. See the Resources page for links."
       ]
     }
   ]

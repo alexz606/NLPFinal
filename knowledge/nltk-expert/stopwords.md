@@ -9,7 +9,8 @@
 ## How we use it
 | Feature | Stopwords? |
 |---|---|
-| Top words, collocations, word clouds | Remove NLTK stopwords + a small review list: `film, movie, one, like, even, would, also, get, much, story` (tunable, kept in `pipeline/stoplists.py`) |
+| Top words | Remove NLTK English stopwords and words under 3 letters; for `kind == "review"` also `film`, `movie` (in `nltk_features.py`, no separate stoplist file) |
+| Collocations | Word filter: under 3 letters or NLTK stopword |
 | Vocabulary richness (TTR, MATTR, hapax) | **Keep** all words; removing stopwords changes the metric's meaning |
 | VADER | Never filter. VADER needs "not", "but", "very" |
 

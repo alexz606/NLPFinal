@@ -4,7 +4,7 @@ Full design rules: `../ux-dataviz-designer/accessibility-contrast.md`. Implement
 
 ## Structure (MDN › HTML: A good basis for accessibility)
 - Use semantic elements: `<header>`, `<nav>`, `<main>`, `<section>` with headings in order (`h1` → `h2` → `h3`).
-- Real `<button>` for actions, `<a href="#/review/...">` for navigation, `<label for>` for the textarea.
+- Real `<button>` for actions, `<a href="#/text/<id>">` for navigation, `<label for>` for the textarea and the kind selector.
 - Every image-like element has a text alternative.
 
 ## Live updates (MDN › ARIA live regions)

@@ -19,9 +19,10 @@
         "corpus": "inaugural",
         "fileid": "1789-Washington.txt",
         "license": "Public domain (US government work, 17 U.S.C. § 105)",
-        "credit": "NLTK inaugural corpus (C-SPAN compilation by Kathleen Ahrens)",
+        "credit": "NLTK inaugural corpus, compiled by Kathleen Ahrens from C-SPAN sources",
         "url": "https://raw.githubusercontent.com/nltk/nltk_data/gh-pages/index.xml",
-        "note": null
+        "note": null,
+        "caveats": ["The NLTK README gives no license text; public-domain status is our reading."]
       }
     },
     {
@@ -37,9 +38,10 @@
         "corpus": "inaugural",
         "fileid": "1865-Lincoln.txt",
         "license": "Public domain (US government work, 17 U.S.C. § 105)",
-        "credit": "NLTK inaugural corpus (C-SPAN compilation by Kathleen Ahrens)",
+        "credit": "NLTK inaugural corpus, compiled by Kathleen Ahrens from C-SPAN sources",
         "url": "https://raw.githubusercontent.com/nltk/nltk_data/gh-pages/index.xml",
-        "note": null
+        "note": null,
+        "caveats": ["The NLTK README gives no license text; public-domain status is our reading."]
       }
     },
     {
@@ -55,9 +57,10 @@
         "corpus": "inaugural",
         "fileid": "1933-Roosevelt.txt",
         "license": "Public domain (US government work, 17 U.S.C. § 105)",
-        "credit": "NLTK inaugural corpus (C-SPAN compilation by Kathleen Ahrens)",
+        "credit": "NLTK inaugural corpus, compiled by Kathleen Ahrens from C-SPAN sources",
         "url": "https://raw.githubusercontent.com/nltk/nltk_data/gh-pages/index.xml",
-        "note": null
+        "note": null,
+        "caveats": ["The NLTK README gives no license text; public-domain status is our reading."]
       }
     },
     {
@@ -73,9 +76,10 @@
         "corpus": "inaugural",
         "fileid": "1961-Kennedy.txt",
         "license": "Public domain (US government work, 17 U.S.C. § 105)",
-        "credit": "NLTK inaugural corpus (C-SPAN compilation by Kathleen Ahrens)",
+        "credit": "NLTK inaugural corpus, compiled by Kathleen Ahrens from C-SPAN sources",
         "url": "https://raw.githubusercontent.com/nltk/nltk_data/gh-pages/index.xml",
-        "note": null
+        "note": null,
+        "caveats": ["The NLTK README gives no license text; public-domain status is our reading."]
       }
     },
     {
@@ -91,9 +95,10 @@
         "corpus": "inaugural",
         "fileid": "2009-Obama.txt",
         "license": "Public domain (US government work, 17 U.S.C. § 105)",
-        "credit": "NLTK inaugural corpus (C-SPAN compilation by Kathleen Ahrens)",
+        "credit": "NLTK inaugural corpus, compiled by Kathleen Ahrens from C-SPAN sources",
         "url": "https://raw.githubusercontent.com/nltk/nltk_data/gh-pages/index.xml",
-        "note": null
+        "note": null,
+        "caveats": ["The NLTK README gives no license text; public-domain status is our reading."]
       }
     },
     {
@@ -110,7 +115,8 @@
         "license": "Public domain (published 1779)",
         "credit": "Words by John Newton, Olney Hymns (1779)",
         "url": null,
-        "note": "Six stanzas of the 1779 text, spelling modernised. Typed by hand from the standard public-domain text; not yet checked against a scan."
+        "note": "Six stanzas of the 1779 text, spelling modernised. Typed by hand from the standard public-domain text, not checked against a scan.",
+        "caveats": ["Typed by hand, not checked against a scan.", "Public-domain status is the US view for a work published in 1779."]
       }
     },
     {
@@ -127,7 +133,8 @@
         "license": "Public domain (published 1814)",
         "credit": "Words by Francis Scott Key (1814)",
         "url": null,
-        "note": "Four stanzas of the 1814 poem. Typed by hand from the standard printed text; not yet checked against a scan."
+        "note": "Four stanzas of the 1814 poem. Typed by hand from the standard public-domain text, not checked against a scan.",
+        "caveats": ["Typed by hand, not checked against a scan.", "Public-domain status is the US view for a work published in 1814."]
       }
     },
     {
@@ -144,7 +151,8 @@
         "license": "Public domain (published 1911)",
         "credit": "Words by Katharine Lee Bates (first published 1895; 1911 text)",
         "url": null,
-        "note": "Three stanzas of the 1911 text. Typed by hand from the standard printed text; not yet checked against a scan."
+        "note": "Three stanzas of the 1911 text. Typed by hand from the standard public-domain text, not checked against a scan.",
+        "caveats": ["Typed by hand, not checked against a scan.", "Public-domain status is the US view for a work published in 1911."]
       }
     },
     {
@@ -153,15 +161,16 @@
       "kind": "lyrics",
       "title": "Home on the Range",
       "author": "Brewster M. Higley (traditional)",
-      "year": 1873,
+      "year": 1910,
       "label": null,
       "source": {
         "type": "file",
         "path": "data/lyrics/home-on-the-range.txt",
-        "license": "Public domain (published 1873)",
-        "credit": "Words by Brewster M. Higley, traditional; earliest published text 1873",
+        "license": "Public domain (words first published 1873; printed text used is the 1910 Lomax version)",
+        "credit": "Traditional; words by Brewster M. Higley (1873, as 'My Western Home'); text as popularized in John A. Lomax, Cowboy Songs and Other Frontier Ballads (1910)",
         "url": null,
-        "note": "Verse, chorus and two verses of the 1873 text. Typed by hand from memory of the standard text; not yet checked against a scan."
+        "note": "Stanza 1 and the chorus (stanza 2), plus two traditional verses (stanzas 3 and 4) as popularized in the 1910 Lomax text; typed by hand from the standard public-domain text, not checked against a scan. This is not the 1873 text.",
+        "caveats": ["Typed by hand, not checked against a scan.", "Stanzas 3 and 4 are the traditional verses, not the 1873 text.", "Public-domain status is the US view for works published before 1929."]
       }
     },
     {
@@ -179,7 +188,8 @@
         "license": "CC BY 4.0",
         "credit": "Pang & Lee (2004), Cornell movie review data v2.0",
         "url": "http://www.cs.cornell.edu/people/pabo/movie-review-data/",
-        "note": "Lowercased, tokenized in the source; detokenized for display."
+        "note": "Lowercased, tokenized in the source; detokenized for display.",
+        "caveats": ["Shown detokenized; changed from the source file."]
       }
     },
     {
@@ -197,7 +207,8 @@
         "license": "CC BY 4.0",
         "credit": "Pang & Lee (2004), Cornell movie review data v2.0",
         "url": "http://www.cs.cornell.edu/people/pabo/movie-review-data/",
-        "note": "Lowercased, tokenized in the source; detokenized for display."
+        "note": "Lowercased, tokenized in the source; detokenized for display.",
+        "caveats": ["Shown detokenized; changed from the source file."]
       }
     },
     {
@@ -215,7 +226,8 @@
         "license": "CC BY 4.0",
         "credit": "Pang & Lee (2004), Cornell movie review data v2.0",
         "url": "http://www.cs.cornell.edu/people/pabo/movie-review-data/",
-        "note": "Lowercased, tokenized in the source; detokenized for display."
+        "note": "Lowercased, tokenized in the source; detokenized for display.",
+        "caveats": ["Shown detokenized; changed from the source file."]
       }
     },
     {
@@ -233,7 +245,8 @@
         "license": "CC BY 4.0",
         "credit": "Pang & Lee (2004), Cornell movie review data v2.0",
         "url": "http://www.cs.cornell.edu/people/pabo/movie-review-data/",
-        "note": "Lowercased, tokenized in the source; detokenized for display."
+        "note": "Lowercased, tokenized in the source; detokenized for display.",
+        "caveats": ["Shown detokenized; changed from the source file."]
       }
     }
   ],
@@ -247,6 +260,11 @@
       "name": "NLTK Inaugural Address Corpus",
       "version": "unversioned (as shipped in NLTK data; README gives no version)",
       "license": "Public domain (US government works)",
+      "license_source": "No license text in the NLTK README (nltk_data/corpora/inaugural/README). Public-domain status is our reading of the speeches as US government works.",
+      "license_caveats": [
+        "Not checked against a licence statement: the README has none.",
+        "url is the NLTK data index, which lists the corpus; the corpus README is in nltk_data/corpora/inaugural/README."
+      ],
       "citation": "Inaugural Address Corpus, compiled by Kathleen Ahrens from C-SPAN sources, distributed with NLTK (nltk_data corpora/inaugural/README).",
       "url": "https://raw.githubusercontent.com/nltk/nltk_data/gh-pages/index.xml",
       "used_for": "Five inaugural addresses in the library (speeches group)"
@@ -256,18 +274,36 @@
       "name": "Sentiment Polarity Dataset v2.0",
       "version": "2.0",
       "license": "CC BY 4.0",
+      "license_source": "NLTK data index, entry for movie_reviews: https://raw.githubusercontent.com/nltk/nltk_data/gh-pages/index.xml. The shipped README (nltk_data/corpora/movie_reviews/README) has no license line.",
+      "license_caveats": [
+        "The index file is not in this checkout, so the CC BY 4.0 value was not re-checked offline. Re-check the index entry before the About page is final.",
+        "Review text is shown detokenized (changed from the source)."
+      ],
       "citation": "Pang, B. & Lee, L. (2004). A Sentimental Education: Sentiment Analysis Using Subjectivity Summarization Based on Minimum Cuts. Proceedings of the ACL.",
       "url": "http://www.cs.cornell.edu/people/pabo/movie-review-data/",
-      "used_for": "Four sample reviews in the library; VADER evaluation (balanced sample of 200, and full 2,000)"
+      "used_for": "Four sample reviews in the library (not in the 200-review evaluation sample; tested). VADER evaluation: balanced sample of 200 (seed 42) and the full 2,000."
     },
     {
       "id": "sentence_polarity",
       "name": "Sentence Polarity Dataset v1.0",
       "version": "1.0",
       "license": "CC BY 4.0",
+      "license_source": "sentence_polarity/README.txt, attribution block, which links http://creativecommons.org/licenses/by/4.0/",
+      "license_caveats": [],
       "citation": "Pang, B. & Lee, L. (2005). Seeing stars: Exploiting class relationships for sentiment categorization with respect to rating scales. Proceedings of the ACL.",
       "url": "http://www.cs.cornell.edu/people/pabo/movie-review-data/",
       "used_for": "Sentence-level VADER evaluation (full 10,662 snippets)"
+    },
+    {
+      "id": "vader_lexicon",
+      "name": "VADER sentiment lexicon (NLTK data package vader_lexicon)",
+      "version": "unversioned (as shipped in NLTK data)",
+      "license": "MIT",
+      "license_source": "vaderSentiment project (https://github.com/cjhutto/vaderSentiment). Not checked in this checkout; the MIT value comes from the licensing note, not from a file here.",
+      "license_caveats": ["Not checked locally against the vaderSentiment LICENSE file."],
+      "citation": "Hutto, C. J. & Gilbert, E. E. (2014). VADER: A Parsimonious Rule-based Model for Sentiment Analysis of Social Media Text. Eighth International Conference on Weblogs and Social Media (ICWSM-14).",
+      "url": "https://github.com/cjhutto/vaderSentiment",
+      "used_for": "Sentiment scores for sections and the evaluation baselines"
     }
   ]
 }

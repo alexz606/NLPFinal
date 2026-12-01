@@ -15,6 +15,11 @@ Source: the README shipped in `nltk_data/corpora/movie_reviews/README` (copied f
 - Five-star scale: ≥ 3.5 stars positive, ≤ 2 stars negative. Four-star scale: ≥ 3 positive, ≤ 1.5 negative. Letter grades: B or above positive (C- and below negative).
 - Rating text was removed, but "only the rating information upon which the rating decision was based is guaranteed to have been removed". Some reviews may still contain other rating mentions.
 
+## Use in the project
+- **Library:** 4 reviews (2 pos, 2 neg), kind `review`, shown in full. Display text = `dataset.detokenize_review(fileid)`: `TreebankWordDetokenizer` per line, lines joined by a space (one paragraph, so sections are equal parts).
+- **Evaluation headline:** `eval_reviews("sample")` = `rng = random.Random(42)`; `rng.sample(sorted pos, 100)` then `rng.sample(sorted neg, 100)`; returned sorted by fileid. Same SHA-256 across processes (verified).
+- **Reference:** `eval_reviews("full")` = all 2,000.
+
 ## NLTK access
 ```python
 from nltk.corpus import movie_reviews as mr
@@ -26,9 +31,9 @@ mr.raw(fid); mr.sents(fid); mr.words(fid)
 ## Quirks that affect the app
 | Quirk | Effect | Mitigation |
 |---|---|---|
-| Lowercase | VADER's ALL-CAPS rule never fires; spaCy NER weaker | Explain in About; entity showcase may use cased text |
-| No paragraphs | Can't section by paragraph | Equal sentence chunks (see sectioning.md) |
-| Pre-tokenized spacing (`it 's`, `film ,`) | Display looks odd | Detokenize for display only: `TreebankWordDetokenizer().detokenize(line.split())` |
+| Lowercase | VADER's ALL-CAPS rule never fires; spaCy NER weaker (fragments, possessives as ORG/GPE) | Explain in About; speeches and songs are the cased entity showcase |
+| No paragraphs | Can't section by paragraph | Equal parts (see sectioning.md) |
+| Pre-tokenized spacing (`it 's`, `film ,`) | Display looks odd | `detokenize_review` (per line, joined by a space; no space before punctuation) |
 | ~790 words avg (mean 792, median 745; verified) | Fine for VADER per sentence | — |
 
 ## Citation and license

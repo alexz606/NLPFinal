@@ -11,10 +11,13 @@ Read this index first. Notes are condensed from the pytest docs (`pytest-dev/pyt
 | [performance.md](performance.md) | Load-time and size checks |
 
 Test layers:
-| Layer | Tool | Runs where |
+| Layer | Tool | Files |
 |---|---|---|
-| NLTK/spaCy functions | pytest | local + CI |
-| Generated JSON | pytest + jsonschema | after build |
-| Determinism | build twice + `diff -r` | CI |
-| Parity CPython ↔ Pyodide | Node + `pyodide` npm package | CI |
-| UI flows, a11y | Playwright + axe | local server, then deploy preview |
+| NLTK/spaCy/dataset/build/eval functions | pytest | `tests/test_*.py` (owners write their own) |
+| Generated JSON + budgets | pytest + jsonschema | `tests/test_site_data.py`, `tests/test_schema_fixtures.py` |
+| Browser-portable imports | pytest (AST) | `tests/test_portable_imports.py` |
+| Determinism | build twice + `sha256sum` | `docs/plan.md` §8 |
+| Parity CPython ↔ Pyodide | pytest driving Node + `pyodide` npm package | `tests/test_parity.py`, `tests/pyodide/parity.mjs`, `tests/fixtures/parity_inputs.json` |
+| UI flows, a11y, headers | Playwright library + axe under `node --test` | `e2e/*.test.mjs` |
+
+Full local run: `docs/plan.md` §8. CDN-dependent tests skip only with `OFFLINE=1`. Peer review of your suite: `docs/reviews/netlify-deploy-engineer-on-qa-test-engineer.md`.

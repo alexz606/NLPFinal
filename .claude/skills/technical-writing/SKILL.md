@@ -8,9 +8,9 @@ user-invocable: false
 
 - Lead with what the reader needs; one idea per paragraph; short sentences.
 - Define every metric in one plain sentence before showing the number.
-- State limitations honestly (VADER accuracy ~0.64-0.68 on reviews; lowercase data hurts NER).
+- State limitations honestly: VADER is about 0.63-0.68 accurate on movie reviews (n = 200 headline, so give the interval); it was built for social-media text, not speeches or poetry; the small spaCy model mislabels some entities; song texts are hand-typed.
 - Cite sources with links; credit datasets per their licenses.
-- README sections: what it is, live link, how it works (build vs browser), run locally, data & credits, limitations.
+- README sections: what it is, live link, how it works (build vs browser), run locally, a section headed exactly "Deploy to Netlify", data & credits, limitations. Take numbers from the real `eval.json`.
 
 ## Deeper reference
 - [`knowledge/evaluation-docs-analyst/readme-citation.md`](../../../knowledge/evaluation-docs-analyst/readme-citation.md)

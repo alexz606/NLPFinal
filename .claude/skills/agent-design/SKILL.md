@@ -12,6 +12,8 @@ user-invocable: false
 - Background-knowledge skills use `user-invocable: false`.
 - Every agent prompt: persona, job, "read knowledge/<agent>/INDEX.md first", deliverables, must-nots, handoff format.
 - Model choice: opus for open-ended planning and hard unknowns, sonnet for most coding, haiku for narrow, checklist-driven work.
+- Project agents load only in a session started after `.claude/agents/` exists; restart the session after creating them.
+- Agent-team teammates get `tools`, `model` and the body but not `skills`: keep the "read your knowledge folder" step in every body.
 
 ## Deeper reference
 - [`knowledge/meta-agent/subagent-reference.md`](../../../knowledge/meta-agent/subagent-reference.md)

@@ -8,10 +8,11 @@
 ### Our README outline
 1. One-paragraph summary + live Netlify link + screenshot.
 2. How it works: build-time NLTK + spaCy → static JSON; browser Pyodide + NLTK for live analysis (diagram).
-3. Run locally (build, serve, test commands).
+3. Run locally (build, serve, test commands; the sequence in `docs/plan.md` §8).
+3a. **Deploy to Netlify** (heading exactly this; the Resources page links `#deploy-to-netlify`).
 4. Results: VADER accuracy table, link to `docs/report.md`.
 5. Limitations.
-6. Data & credits (CC BY 4.0 attribution text from `../dataset-curator/licensing.md`).
+6. Data & credits (inaugural public domain, songs public domain and hand-typed, CC BY 4.0 attribution text from `../dataset-curator/licensing.md`, Chart.js MIT).
 7. Team (the agent roster) and course info.
 
 ## Citation file (GitHub Docs › About CITATION files)

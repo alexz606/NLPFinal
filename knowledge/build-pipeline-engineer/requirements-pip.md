@@ -13,13 +13,14 @@
 nltk==3.9.4          # must equal Pyodide 314.0.8's built-in nltk
 spacy==3.8.18
 en_core_web_sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
+jsonschema==4.26.0   # build.py validates its output, so this is a runtime build dependency
 ```
 ```text
 # requirements-dev.txt (local + CI only)
 -r requirements.txt
-pytest==<pin>
-jsonschema==<pin>
+pytest==9.2.0
 ```
+Owner of both files: netlify-deploy-engineer. Python: `PYTHON_VERSION = "3.13"` (venv 3.13.18). In this sandbox, never `pip install`; use `.venv`.
 spaCy pulls in its own dependencies (thinc, blis, cymem, preshed, murmurhash, srsly, numpy, pydantic, ...). Running `pip freeze` once and recording the full set in `constraints.txt` keeps transitive versions fixed: `pip install -r requirements.txt -c constraints.txt`.
 
 ## spaCy's guidance

@@ -20,13 +20,14 @@ json.dumps(obj, sort_keys=True, ensure_ascii=False, separators=(",", ":"), allow
 ## Rounding and ordering
 - Metrics: `round(x, 3)`; VADER compound: `round(x, 4)` (NLTK already rounds compound to 4).
 - Sort lists: counts descending, then text ascending (`sorted(items, key=lambda x: (-x["count"], x["text"]))`).
-- Never write timestamps into data files; only into `build_info.json`.
+- Never write timestamps into data files. `build_info.json` holds versions and `git_sha` only; `git_sha` is the one value allowed to differ between runs.
 
 ## Check
 ```bash
-python -m pipeline.build --out /tmp/a && python -m pipeline.build --out /tmp/b && diff -r /tmp/a /tmp/b
+S=<your scratchpad>
+python -m pipeline.build --out $S/a && python -m pipeline.build --out $S/b && diff -r $S/a $S/b
 ```
-QA runs this in CI.
+Or run twice into `site/data` (build owner and QA only) and compare `sha256sum site/data/index.json site/data/texts/*.json`. Same for the zip: run the bundler twice and compare `sha256sum site/pyodide/nltk_data.zip` (fixed `ZipInfo` date 1980-01-01, sorted entries).
 
 ## Sources
 - https://docs.python.org/3/library/json.html

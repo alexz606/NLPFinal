@@ -12,7 +12,7 @@
 // Exit code 0 = all checks passed.
 
 import { Worker } from "node:worker_threads";
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import path from "node:path";
@@ -33,11 +33,27 @@ function check(name, ok, detail = "") {
   if (!ok) failures++;
 }
 
-for (const f of ["pyodide/nltk_data.zip", "py/pipeline/nltk_features.py", "worker.mjs"]) {
+const REBUNDLE = "run (repo root): python -m pipeline.bundle_pyodide --nltk-data ./nltk_data --site site";
+for (const f of ["pyodide/nltk_data.zip", "py/pipeline/files.json", "worker.mjs"]) {
   if (!existsSync(path.join(SITE, f))) {
-    console.error(`missing site/${f}: run python -m pipeline.bundle_pyodide --nltk-data ./nltk_data --site site`);
+    console.error(`missing site/${f}: ${REBUNDLE}`);
     process.exit(2);
   }
+}
+// The shipped .py copies must be byte-identical to pipeline/ (a stale copy would still pass Part 1).
+{
+  const shippedDir = path.join(SITE, "py/pipeline");
+  const listed = JSON.parse(readFileSync(path.join(shippedDir, "files.json"), "utf8"));
+  const shipped = readdirSync(shippedDir).filter((f) => f.endsWith(".py"));
+  const stale = [...new Set([...listed, ...shipped])].filter((f) => {
+    const a = path.join(shippedDir, f), b = path.join(ROOT, "pipeline", f);
+    return !existsSync(a) || !existsSync(b) || !readFileSync(a).equals(readFileSync(b));
+  });
+  if (stale.length) {
+    console.error(`site/py/pipeline is stale (${stale.join(", ")}): ${REBUNDLE}`);
+    process.exit(2);
+  }
+  console.log(`site/py/pipeline matches pipeline/ byte for byte: ${listed.join(", ")}`);
 }
 
 // ---------- Part 1: Pyodide + nltk + bundled data, directly ----------
@@ -170,6 +186,8 @@ const errCases = [
   ["empty text", { type: "analyze", text: "   ", kind: "speech" }, "empty"],
   ["no words (Python ValueError)", { type: "analyze", text: "123 456 !!!", kind: "speech" }, "empty"],
   ["too long", { type: "analyze", text: "a ".repeat(10001), kind: "speech" }, "too_long"],
+  // 20,001 code points, 40,002 UTF-16 units: over the limit either way.
+  ["too long (astral)", { type: "analyze", text: "\u{1F600}".repeat(20001), kind: "speech" }, "too_long"],
   ["bad kind", { type: "analyze", text: "Hello there.", kind: "poem" }, "python_error"],
   ["bad type", { type: "nope" }, "python_error"],
 ];
@@ -180,15 +198,55 @@ for (const [name, msg, code] of errCases) {
 const again = await request({ type: "init" });
 check("second init is instant + ready", again.type === "ready");
 
+// Long parity case: 300+ words, 4 paragraphs, \r\n line endings, contractions, curly quotes,
+// accents, emoji, ALL-CAPS and several "but" clauses. Reaches MATTR windowing (>= 50 tokens per
+// paragraph and overall), collocations with apply_freq_filter, and the paragraphs rule.
+const LONG_PARAS = [
+  "I didn\u2019t expect much from this film, but it\u2019s honestly one of the best I\u2019ve seen this year. " +
+    "The director\u2019s vision is clear from the first shot, and the opening sequence is \u201cbreathtaking\u201d in every sense. " +
+    "We don\u2019t get many movies like this anymore. The lead actress, Zo\u00eb Saldana, is AMAZING, and she can\u2019t put a foot wrong. " +
+    "Isn\u2019t it strange that a quiet story about a caf\u00e9 owner in a small town can feel so big? " +
+    "The supporting cast is good, but the script is better, and the music ties everything together.",
+  "That said, the middle hour drags. It\u2019s not terrible, but it\u2019s slow, and I wouldn\u2019t blame anyone for checking their phone. " +
+    "The subplot about the brother\u2019s debts goes nowhere; it\u2019s \u2018interesting\u2019 for ten minutes and then it\u2019s just filler. " +
+    "The small town feels real, the small town feels lived in, but the small town also feels a bit too perfect. " +
+    "I kept waiting for a twist that never came. Some scenes are WAY too long, and the editing is sloppy in places. " +
+    "Still, the dialogue is sharp and the jokes land more often than they don\u2019t \u{1F600}.",
+  "The final act is where everything clicks. The confrontation in the rain is tense, moving and beautifully shot, " +
+    "and the score swells at exactly the right moment without ever feeling cheap. I won\u2019t spoil the ending, " +
+    "but I\u2019ll say that it\u2019s earned. People in my screening were crying, and I\u2019m not ashamed to admit I was too. " +
+    "It isn\u2019t a perfect movie, but it\u2019s a generous one, and that\u2019s rarer than it should be.",
+  "Overall: go see it on the biggest screen you can find. Don\u2019t read the reviews first, don\u2019t watch the trailer, " +
+    "and don\u2019t let the slow middle put you off. The small town, the caf\u00e9 owner and the rain will stay with you " +
+    "for days. Highly recommended, even if it\u2019s not flawless. I\u2019d happily watch it again tomorrow night with friends.",
+];
+const LONG_TEXT = LONG_PARAS.join("\r\n\r\n") + "\r\n";
+
 if (ANALYZE) {
-  const kinds = { review: SAMPLE, lyrics: "Amazing grace! How sweet the sound\nThat saved a wretch like me!\n\nI once was lost, but now am found\nWas blind, but now I see.", speech: SAMPLE.replace("\n\n", " ") };
+  const LYRICS = "Amazing grace! How sweet the sound\nThat saved a wretch like me!\n\nI once was lost, but now am found\nWas blind, but now I see.";
+  const cases = {
+    review: [SAMPLE, "review"],
+    lyrics: [LYRICS, "lyrics"],
+    speech: [SAMPLE.replace("\n\n", " "), "speech"],
+    long_speech: [LONG_TEXT, "speech"],
+    long_review: [LONG_TEXT, "review"],
+  };
   const live = {};
-  for (const [kind, text] of Object.entries(kinds)) {
-    const t = performance.now();
+  for (const [name, [text, kind]] of Object.entries(cases)) {
     const r = await request({ type: "analyze", text, kind });
-    check(`analyze ${kind}`, r.type === "result", `${((performance.now() - t) / 1000).toFixed(2)} s ${r.message || ""}`);
-    live[kind] = { text, result: r.data };
+    check(`analyze ${name}`, r.type === "result", r.message || "");
+    live[name] = { text, kind, result: r.data };
   }
+  const L = live.long_speech.result;
+  const nWords = L?.nltk?.counts?.n_words;
+  check("long case: 300+ words", nWords >= 300, String(nWords));
+  check("long case: 4 paragraph sections", L?.sections?.length === 4 && L.sections.every((s) => s.rule === "paragraphs"),
+    String(L?.sections?.length));
+  check("long case: CRLF normalized", typeof L?.text === "string" && !L.text.includes("\r"));
+  check("long case: MATTR windowed (overall + each section)",
+    L?.nltk?.richness?.overall?.mattr_window === 50 && L.nltk.richness.sections.every((s) => s.mattr_window === 50),
+    L?.nltk?.richness?.sections?.map((s) => s.n_words).join(","));
+  check("long case: collocations found", (L?.nltk?.collocations?.length || 0) > 0, JSON.stringify(L?.nltk?.collocations?.slice?.(0, 3)));
   console.log("live result (review):");
   console.log(JSON.stringify(live.review.result, null, 1).slice(0, 1500) + "\n...");
 
@@ -207,28 +265,38 @@ if os.path.exists(schema_path):
     schema = json.load(open(schema_path))
     validator = jsonschema.Draft202012Validator(schema)
 out = {}
-for kind, item in live.items():
-    expected = json.loads(json.dumps({**META, "kind": kind, **analyze(item["text"], kind), "spacy": None}))
+for name, item in live.items():
+    kind = item["kind"]
+    expected = json.loads(json.dumps({**META, "kind": kind, **analyze(item["text"], kind, max_chars=20000), "spacy": None}))
     same = expected == item["result"]
     errs = None if validator is None else [e.message for e in validator.iter_errors(item["result"])][:3]
-    out[kind] = {"equal": same, "schema_errors": errs}
+    out[name] = {"equal": same, "schema_errors": errs}
+# Contract the worker glue relies on (worker.mjs _error_code).
+def _msg(text, **kw):
+    try:
+        analyze(text, "speech", **kw)
+    except ValueError as e:
+        return str(e)
+out["__errors"] = {"empty": _msg("123 456 !!!"), "too_long": _msg("a " * 20, max_chars=10)}
 print(json.dumps(out))
 `;
   const python = process.env.PYTHON || path.join(ROOT, ".venv/bin/python");
   const res = spawnSync(python, ["-c", pyCode], {
-    input: JSON.stringify(Object.fromEntries(Object.entries(live).map(([k, v]) => [k, { text: v.text, result: v.result }]))),
+    input: JSON.stringify(live),
     encoding: "utf8",
     env: { ...process.env, NLTK_DATA: process.env.NLTK_DATA || path.join(ROOT, "nltk_data") },
   });
   if (res.status !== 0) {
     check("CPython comparison ran", false, res.stderr.slice(-800));
   } else {
-    const cmp = JSON.parse(res.stdout);
-    for (const [kind, c] of Object.entries(cmp)) {
-      check(`parity with CPython (${kind})`, c.equal);
-      if (c.schema_errors === null) console.log(`SKIP  schema (${kind}): schema/text.schema.json not present yet`);
-      else check(`schema/text.schema.json (${kind})`, c.schema_errors.length === 0, c.schema_errors.join("; "));
+    const { __errors: errs, ...cmp } = JSON.parse(res.stdout);
+    for (const [name, c] of Object.entries(cmp)) {
+      check(`parity with CPython (${name})`, c.equal);
+      if (c.schema_errors === null) console.log(`SKIP  schema (${name}): schema/text.schema.json not present yet`);
+      else check(`schema/text.schema.json (${name})`, c.schema_errors.length === 0, c.schema_errors.join("; "));
     }
+    check('CPython ValueError("empty") contract', errs.empty === "empty", JSON.stringify(errs.empty));
+    check('CPython max_chars message contains "too long"', /too long/i.test(errs.too_long || ""), JSON.stringify(errs.too_long));
   }
 }
 

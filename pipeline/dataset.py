@@ -5,6 +5,9 @@ license and a credit for each entry. Nothing here touches the network: all data 
 from the local NLTK data folder (`NLTK_DATA`) or from `data/lyrics/`.
 
 Sampling is seeded: `random.Random(seed)` on sorted fileids, never the module-level RNG.
+
+Naming: `kind` is the content type used in code (`speech`, `lyrics`, `review`). `group` is the
+section shown to readers (`speeches`, `songs`, `reviews`). The `lyrics` kind is the `songs` group.
 """
 
 from __future__ import annotations
@@ -57,13 +60,31 @@ def validate_manifest(manifest: dict) -> None:
             raise ValueError(f"{tid}: no recorded credit")
         if src.get("type") not in ("nltk", "file"):
             raise ValueError(f"{tid}: unknown source type {src.get('type')!r}")
+        if not _is_str_list(src.get("caveats", [])):
+            raise ValueError(f"{tid}: caveats must be a list of strings")
     for d in manifest["datasets"]:
-        for key in ("id", "name", "license", "citation", "url", "version", "used_for"):
+        for key in ("id", "name", "license", "license_source", "citation", "url", "version", "used_for"):
             if not d.get(key):
                 raise ValueError(f"dataset {d.get('id')!r}: missing {key}")
+        if not _is_str_list(d.get("license_caveats")):
+            raise ValueError(f"dataset {d.get('id')!r}: license_caveats must be a list of strings")
     seed = manifest["eval"]["movie_reviews"]["seed"]
     if not isinstance(seed, int) or isinstance(seed, bool):
         raise ValueError("eval.movie_reviews.seed must be an int")
+
+
+def _is_str_list(value) -> bool:
+    return isinstance(value, list) and all(isinstance(v, str) and v.strip() for v in value)
+
+
+def library_review_fileids(manifest: dict | None = None) -> set[str]:
+    """movie_reviews fileids used by the library's review entries (e.g. `pos/cv000_29590.txt`)."""
+    manifest = manifest if manifest is not None else load_manifest()
+    return {
+        t["source"]["fileid"]
+        for t in manifest["texts"]
+        if t["source"]["type"] == "nltk" and t["source"]["corpus"] == "movie_reviews"
+    }
 
 
 def _read_source(source: dict) -> str:

@@ -121,6 +121,9 @@ export function externalLink(href, label, attrs = {}) {
 
 // ---- tooltip button ------------------------------------------------------
 
+let openTip = null; // only one tip is open at a time: {hide}
+
+// `name` is the plain name used in the button's aria-label ("What is overall tone?"), separate from the visible label.
 export function tip(name, text) {
   const id = nextId("tip");
   const tipEl = el("span", { role: "tooltip", id, class: "tip-box", hidden: true, text });
@@ -132,14 +135,48 @@ export function tip(name, text) {
     text: "?",
   });
   const wrap = el("span", { class: "tip-wrap" }, button, tipEl);
-  const show = () => { tipEl.hidden = false; };
-  const hide = () => { tipEl.hidden = true; };
+
+  // The box is position: fixed (computed from the button's rect) so a scroll container cannot clip it,
+  // and it is clamped inside the viewport.
+  function place() {
+    const r = button.getBoundingClientRect();
+    const vw = document.documentElement.clientWidth;
+    const vh = document.documentElement.clientHeight;
+    const w = tipEl.offsetWidth;
+    const h = tipEl.offsetHeight;
+    const left = Math.max(8, Math.min(r.left, vw - w - 8));
+    const below = r.bottom + 2;
+    const top = below + h > vh - 8 && r.top - h - 2 >= 8 ? r.top - h - 2 : below;
+    tipEl.style.left = `${left}px`;
+    tipEl.style.top = `${top}px`;
+  }
+  const onKey = (e) => { if (e.key === "Escape") hide(); };
+  const onOutside = (e) => { if (!wrap.contains(e.target)) hide(); };
+  function show() {
+    if (openTip && openTip !== hide) openTip();
+    if (!tipEl.hidden) { place(); return; }
+    tipEl.hidden = false;
+    place();
+    openTip = hide;
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onOutside);
+    window.addEventListener("scroll", place, true);
+    window.addEventListener("resize", place);
+  }
+  function hide() {
+    if (tipEl.hidden) return;
+    tipEl.hidden = true;
+    if (openTip === hide) openTip = null;
+    document.removeEventListener("keydown", onKey);
+    document.removeEventListener("pointerdown", onOutside);
+    window.removeEventListener("scroll", place, true);
+    window.removeEventListener("resize", place);
+  }
   button.addEventListener("focus", show);
   button.addEventListener("blur", hide);
+  button.addEventListener("click", show); // click and tap only ever show; Esc, blur or a tap elsewhere hide
   wrap.addEventListener("mouseenter", show);
   wrap.addEventListener("mouseleave", () => { if (document.activeElement !== button) hide(); });
-  wrap.addEventListener("keydown", (e) => { if (e.key === "Escape") { hide(); } });
-  button.addEventListener("click", () => { tipEl.hidden = !tipEl.hidden; });
   return wrap;
 }
 

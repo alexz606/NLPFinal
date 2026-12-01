@@ -9,4 +9,4 @@ Read this index first. Notes are condensed from W3C WAI (WCAG 2.2, Images tutori
 | [accessibility-contrast.md](accessibility-contrast.md) | Contrast ratios, color-independent meaning, keyboard |
 | [complex-images.md](complex-images.md) | Text alternatives for charts |
 
-Screens to design: Library, Review detail, Analyze your own review, About the model.
+Screens (`docs/plan.md` §6): Library `#/`, Text detail `#/text/<id>`, Analyze your own speech or lyrics `#/analyze`, About the model `#/about`, Resources `#/resources`, not-found. Your deliverable is `docs/design/ui-spec.md`; frontend-engineer builds from it. Peer review: `docs/reviews/frontend-engineer-on-ux-dataviz-designer.md`.

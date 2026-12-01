@@ -14,6 +14,7 @@
 - When enabled, the prompt includes instructions for the memory directory plus "the first 200 lines or 25KB of `MEMORY.md`", and Read/Write/Edit are enabled.
 - Tips from the docs: ask the agent to consult memory before work and to save what it learned after.
 - Memory is part of auto memory: if auto memory is off, the `memory` field has no effect.
+- **Observed in the first build:** agents in read-only tasks (peer reviews) could not write their memory. Our prompts ask them to put a **Memory to save** list in the handoff instead; the lead or meta-agent copies it into `.claude/agent-memory/<name>/MEMORY.md`.
 
 ## CLAUDE.md sizing (memory docs)
 - "Target under 200 lines per CLAUDE.md file. Longer files consume more context and reduce adherence."
@@ -21,7 +22,7 @@
 - Our design: CLAUDE.md = team overview + hard rules (short); details in `knowledge/` read on demand; standing rules in preloaded skills.
 
 ## Agent teams difference
-Teammates spawned from our definitions get `tools`, `model` and the body, but **not `skills`**. The knowledge-folder instruction in each body is what keeps teammates informed.
+Teammates spawned from our definitions get `tools`, `model` and the body, but **not `skills`** ("Claude Code doesn't apply the definition's `skills` to a teammate"). The knowledge-folder instruction in each body is what keeps teammates informed, so standing rules a teammate must follow belong in the body or the knowledge notes, not only in a skill.
 
 ## Sources
 - https://code.claude.com/docs/en/sub-agents#manage-subagent-context

@@ -9,4 +9,4 @@ Read this index first. Notes are condensed from the NLTK HOWTOs (metrics, sentim
 | [lexical-richness.md](lexical-richness.md) | Definitions and references for vocabulary richness metrics |
 | [readme-citation.md](readme-citation.md) | Writing the README, About panel, report and citations |
 
-Your outputs: `site/data/eval.json` content (reviewed), the About-the-model copy, `docs/report.md`, README sections.
+Your outputs (`docs/plan.md` §2): `pipeline/evaluate.py` + `tests/test_evaluate.py` (→ `site/data/eval.json`), `site/content/about.json`, `site/content/resources.json`, `docs/GUIDE.md`, `README.md` (a section headed exactly "Deploy to Netlify"), `docs/report.md`. Peer review of your work: `docs/reviews/dataset-curator-on-evaluation-docs-analyst.md`.

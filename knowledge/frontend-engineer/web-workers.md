@@ -3,43 +3,27 @@
 - "Data is sent between workers and the main thread via a system of messages — both sides send their messages using the `postMessage()` method, and respond to messages via the `onmessage` event handler."
 - "When a message is passed between the main thread and worker, it is copied or 'transferred' (moved), not shared." Send plain objects only.
 - Workers can't touch the DOM.
-- Pyodide 314 needs a **module worker**: `new Worker("/worker.mjs", { type: "module" })`.
+- Pyodide 314 needs a **module worker** (`{ type: "module" }`).
 
-## Client wrapper (promise per request, matched by id; the pattern in Pyodide's `workerApi.mjs`)
+## Client API you call (`site/pyodide-client.js`, owner pyodide-engineer)
 ```js
-// site/pyodide-client.js
-let worker, nextId = 1;
-const pending = new Map();
-export function onProgress(cb) { progressCb = cb; }
-let progressCb = () => {};
-
-function ensureWorker() {
-  if (worker) return worker;
-  worker = new Worker("/worker.mjs", { type: "module" });
-  worker.onmessage = ({ data }) => {
-    if (data.type === "progress") return progressCb(data);
-    const p = pending.get(data.id); if (!p) return;
-    pending.delete(data.id);
-    data.type === "result" ? p.resolve(data.data) : p.reject(new Error(data.message));
-  };
-  worker.onerror = (e) => { for (const p of pending.values()) p.reject(e); pending.clear(); };
-  return worker;
-}
-
-export function analyze(text) {
-  const id = nextId++;
-  return new Promise((resolve, reject) => {
-    pending.set(id, { resolve, reject });
-    ensureWorker().postMessage({ id, type: "analyze", text });
-  });
-}
+const c = await import("../pyodide-client.js");      // dynamic import, Analyze view only
+c.MAX_CHARS;                                          // 20000 (code points)
+c.isSupported();                                      // false → show the WebAssembly message, hide the form
+c.warmUp(onProgress);                                 // call when the Analyze view opens
+const result = await c.analyzeText(text, kind, onProgress);   // kind: "speech" | "lyrics" | "review"
+// rejects with Error whose .code is wasm_unsupported | load_failed | empty | too_long | python_error
 ```
+- The client creates the worker lazily (`new Worker(new URL("./worker.mjs", import.meta.url), { type: "module" })`), one per page, and matches responses by `id` (the pattern in Pyodide's `workerApi.mjs`).
+- `onProgress` gets `{stage, pct, message}` with stages `pyodide`, `nltk`, `data`, `module`, `analyze`.
+- Render `result` with the same `lib/panels.js` as built texts; `result.spacy` is `null`, so show the `spacy-unavailable` panel.
 
 ## UX rules
-- Create the worker when the Analyze view opens, so loading starts while the user types.
-- Show progress messages from the worker in a `role="status"` region.
+- Call `warmUp()` when the Analyze view opens, so loading starts while the user types.
+- Show progress messages in the `analyze-status` region (`role="status"`, `aria-live="polite"`).
 - Disable the Analyze button until text is non-empty; keep it enabled during loading (requests queue in the worker).
-- If `typeof WebAssembly === "undefined"`, show "Live analysis needs a browser with WebAssembly" and hide the form.
+- If `isSupported()` is false, show the WebAssembly message and hide the form.
+- Check length against `MAX_CHARS` before sending; show `too_long` and `empty` errors in `analyze-error`.
 
 ## Sources
 - https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Using_web_workers

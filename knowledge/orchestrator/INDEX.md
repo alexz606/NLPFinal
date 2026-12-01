@@ -9,4 +9,4 @@ Read this index first. Notes are condensed from the Claude Code docs (code.claud
 | [claude-code-delegation.md](claude-code-delegation.md) | How to actually run the team in Claude Code (subagents, `--agent`, agent teams) |
 | [git-pr.md](git-pr.md) | Branches, PRs, reviews, merge rules |
 
-Also read: `../../docs/expert-roster.md` (roles and skills), `../../docs/agent-brains.md` (names, models, personalities).
+Also read: `../../docs/plan.md` (the contract you own), `../../docs/expert-roster.md` (roles and skills), `../../docs/agent-brains.md` (names, models, personalities), `../../docs/reviews/` (Wave 4 peer reviews).

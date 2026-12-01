@@ -3,6 +3,8 @@ nltk_data/
 site/data/
 site/py/
 site/pyodide/nltk_data.zip
+# Temp file from bundle_pyodide (written before os.replace); left behind if a build is interrupted
+site/pyodide/*.tmp
 __pycache__/
 *.pyc
 .venv/

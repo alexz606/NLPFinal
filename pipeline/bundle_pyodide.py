@@ -7,11 +7,14 @@ Writes
                                tokenizers/punkt_tab/english/**, corpora/stopwords/english,
                                sentiment/vader_lexicon.zip (sorted, dated 1980-01-01, <= 1 MB)
   site/py/pipeline/*.py        copies of pipeline/{__init__,sections,nltk_features}.py
+  site/py/pipeline/files.json  the PY_FILES list; site/worker.mjs and tests/pyodide/smoke.mjs read it,
+                               so PY_FILES below is the only place the module list is written down
 
 The worker unpacks the zip into /home/pyodide (giving /home/pyodide/nltk_data/...) and
 writes the .py files to /home/pyodide/pipeline/. Never ships the review corpora.
 """
 import argparse
+import json
 import os
 import shutil
 import sys
@@ -26,7 +29,9 @@ DATA_ENTRIES = [
     ("corpora/stopwords/english", False),
     ("sentiment/vader_lexicon.zip", False),
 ]
+# Modules the browser needs (everything nltk_features imports from pipeline/). Single source.
 PY_FILES = ["__init__.py", "sections.py", "nltk_features.py"]
+MANIFEST = "files.json"
 PIPELINE_DIR = Path(__file__).resolve().parent
 
 
@@ -73,7 +78,8 @@ def copy_py(site: Path) -> list:
     dest.mkdir(parents=True)
     for name in PY_FILES:
         shutil.copyfile(PIPELINE_DIR / name, dest / name)
-    return [dest / f for f in PY_FILES]
+    (dest / MANIFEST).write_text(json.dumps(PY_FILES) + "\n", encoding="utf-8")
+    return [dest / f for f in PY_FILES + [MANIFEST]]
 
 
 def main(argv=None) -> int:

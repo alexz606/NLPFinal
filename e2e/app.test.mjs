@@ -2,7 +2,7 @@
 // Run: node --test --test-concurrency=1 e2e/   (BASE_URL optional). CDN tests skip only with OFFLINE=1.
 import { test, before, after, describe } from "node:test";
 import assert from "node:assert/strict";
-import { startServer, launch, newPage, route, siteBuilt, indexJson, textJson, evalExists, cpythonAnalyze, CDN_SKIP } from "./helpers.mjs";
+import { startServer, launch, newPage, route, siteBuilt, checkRemote, indexJson, textJson, evalJson, liveExpected, CDN_SKIP } from "./helpers.mjs";
 
 let server, browser;
 const notBuilt = siteBuilt();
@@ -13,6 +13,8 @@ const visible = async (loc, msg) => assert.ok(await loc.first().isVisible(), msg
 before(async () => {
   assert.equal(notBuilt, null, notBuilt ?? "");
   server = await startServer();
+  const remote = await checkRemote(server.base);
+  assert.equal(remote, null, remote ?? "");
   browser = await launch();
 });
 after(async () => {
@@ -33,7 +35,7 @@ const noErrors = (page, ignoreCdn = false) => {
 describe("Library #/", () => {
   test("shows a card per text, grouped, with nav and footer", async () => {
     const page = await open("/");
-    const idx = indexJson();
+    const idx = await indexJson();
     await tid(page, "text-card-" + idx.texts[0].id).waitFor();
     for (const t of idx.texts) await visible(tid(page, `text-card-${t.id}`), `card ${t.id}`);
     for (const g of idx.groups) await visible(tid(page, `library-group-${g.id}`), `group ${g.id}`);
@@ -45,7 +47,7 @@ describe("Library #/", () => {
 
   test("does NOT load Pyodide on Library", async () => {
     const page = await open("/");
-    await tid(page, "text-card-" + indexJson().texts[0].id).waitFor();
+    await tid(page, "text-card-" + (await indexJson()).texts[0].id).waitFor();
     await page.waitForTimeout(1500);
     const bad = page.log.requests.filter((u) => /pyodide(\.asm|\.mjs)|nltk_data\.zip|worker\.mjs/.test(u));
     assert.deepEqual(bad, []);
@@ -64,7 +66,7 @@ describe("Text detail #/text/<id>", () => {
   for (const id of ["speech-1961-kennedy", "song-amazing-grace", "review-pos-cv000-29590"]) {
     test(`panels render for ${id}`, async () => {
       const page = await open(`/text/${id}`);
-      const d = textJson(id);
+      const d = await textJson(id);
       await tid(page, "text-title").waitFor();
       assert.match(await tid(page, "text-title").innerText(), new RegExp(d.title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
       for (const t of ["section-sentiment-chart", "section-richness-chart", "top-words", "lemma-richness", "entities-people",
@@ -84,9 +86,11 @@ describe("Text detail #/text/<id>", () => {
   test("sentence list shows the text via textContent and one entry per sentence", async () => {
     const id = "song-amazing-grace";
     const page = await open(`/text/${id}`);
-    const body = await tid(page, "sentence-text").first().innerText();
-    assert.ok(body.length > 0);
-    assert.equal(await page.locator('[data-testid="sentence-text"]').count() >= 1, true);
+    const d = await textJson(id);
+    const n = d.sections.flatMap((s) => s.sentences).length;
+    await tid(page, "sentence-text").first().waitFor();
+    assert.ok((await tid(page, "sentence-text").first().innerText()).length > 0);
+    assert.equal(await page.locator('[data-testid="sentence-text"]').count(), n, "one sentence-text element per sentence in the JSON");
   });
 
   test("chart canvases render when Chart.js loads", { skip: CDN_SKIP }, async () => {
@@ -106,11 +110,10 @@ describe("Text detail #/text/<id>", () => {
 
 describe("About, Resources, not-found, nav", () => {
   test("About shows eval table and confusion matrix (needs eval.json)", async () => {
-    assert.ok(evalExists(), "site/data/eval.json missing: run python -m pipeline.evaluate --out site/data/eval.json");
+    const ev = await evalJson(); // from the URL under test (BASE_URL) or site/data on disk
     const page = await open("/about");
     await tid(page, "eval-table").waitFor();
     await visible(tid(page, "confusion-matrix"), "confusion-matrix");
-    const ev = JSON.parse((await import("node:fs")).readFileSync(new URL("../site/data/eval.json", import.meta.url), "utf8"));
     const head = ev.results.find((r) => r.id === ev.headline);
     const txt = await tid(page, "eval-table").innerText();
     assert.ok(txt.includes(head.accuracy.toFixed(3)) || txt.includes((head.accuracy * 100).toFixed(1)), "headline accuracy shown");
@@ -182,6 +185,7 @@ describe("Analyze #/analyze", () => {
     await tid(page, "analyze-input").waitFor();
     for (const t of ["analyze-input", "analyze-kind", "analyze-submit", "analyze-status", "spacy-unavailable"]) await visible(tid(page, t), t);
     assert.match(await tid(page, "spacy-unavailable").innerText(), /spaCy runs only at build time/);
+    assert.equal(await tid(page, "lemma-richness").count(), 0, "no separate lemma-richness panel on Analyze");
     // Analyze intentionally calls warmUp() on open: Pyodide must be requested here.
     for (let i = 0; i < 60 && !page.log.requests.some((u) => PYODIDE_RE.test(u)); i++) await page.waitForTimeout(250);
     assert.ok(page.log.requests.some((u) => PYODIDE_RE.test(u)), "Analyze view should load Pyodide (warmUp)");
@@ -209,18 +213,23 @@ describe("Analyze #/analyze", () => {
 
   test("live analysis equals CPython (first run downloads Pyodide)", { skip: CDN_SKIP, timeout: 120000 }, async () => {
     const text = "The acting was not great, but the soundtrack is AMAZING! I loved it.\n\nWorst ending ever. Terrible plot!";
-    const ref = cpythonAnalyze(text, "review");
+    const ref = liveExpected(); // committed CPython values: tests/fixtures/live_expected.json
+    assert.equal(ref.text, text, "fixture text must match the text typed here");
     const page = await open("/analyze");
     await tid(page, "analyze-input").fill(text);
     await tid(page, "analyze-kind").selectOption("review");
     await tid(page, "analyze-submit").click();
     await tid(page, "analyze-results").waitFor({ timeout: 90000 });
     const shown = await tid(page, "analyze-results").innerText();
-    const c = ref.nltk.sentiment.compound_mean;
-    assert.ok([c.toFixed(4), c.toFixed(3), c.toFixed(2)].some((s) => shown.includes(s)), `compound ${c} not found in results text`);
+    const c = ref.compound_mean;
+    assert.ok([c.toFixed(4), c.toFixed(3)].some((s) => shown.includes(s)), `compound ${c} not found in results text`);
+    assert.ok(ref.label && shown.toLowerCase().includes(ref.label), `label ${ref.label} not shown`);
+    assert.equal(await page.locator('[data-testid="sentence-text"]').count(), ref.n_sentences, "sentence count equals CPython");
     for (const t of ["section-sentiment-chart", "top-words", "sentence-text"]) await visible(tid(page, t), t);
     await visible(tid(page, "spacy-unavailable"), "spacy-unavailable");
     assert.equal(await tid(page, "analyze-error").count(), 0, "no error shown");
+    assert.equal(await tid(page, "spacy-unavailable").count(), 1, "exactly one combined spaCy-unavailable panel");
+    assert.equal(await tid(page, "lemma-richness").count(), 0, "no lemma-richness panel on Analyze (ui-spec 5.3)");
     assert.equal(await tid(page, "entities-people").count(), 0, "no spaCy panels for live text");
     noErrors(page);
   });

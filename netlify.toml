@@ -1,7 +1,10 @@
 "$schema" = "https://open-api.netlify.com/netlify.schema.json"
 
 # Netlify runs `pip install -r requirements.txt` (base dir = repo root) before this command.
-# Every line of the command ends with `&&` so any failing step fails the deploy.
+# Every line of the command ends with `&&`, so a failing step fails the deploy.
+# The nltk.data.find guard after the download is the real check that the data arrived.
+# `-e` only stops the downloader from prompting on stdin in CI. It does NOT make a failed
+# download exit non-zero (verified with nltk 3.9.4: unknown package = exit 0 with -e).
 [build]
   publish = "site"
   command = """
@@ -14,13 +17,19 @@ python -m pipeline.bundle_pyodide --nltk-data ./nltk_data --site site
 """
 
 [build.environment]
+  # "3.13" floats within 3.13.x: Netlify uses its latest 3.13 patch release, which can differ
+  # from the 3.13.18 in .venv. Patch-level drift that changes output is caught by the parity
+  # tests (tests/test_parity.py, tests/pyodide/parity.mjs) and the golden fixtures in
+  # tests/fixtures/, so re-run them after a Netlify patch bump. Do not add an exact patch pin
+  # without a reason: nltk and spacy are pinned exactly, but the interpreter is not.
   PYTHON_VERSION = "3.13"
 
-# Security header on every response.
+# Security headers on every response.
 [[headers]]
   for = "/*"
   [headers.values]
     X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
 
 # Regenerated on every build; a short cache is fine.
 [[headers]]
@@ -33,3 +42,6 @@ python -m pipeline.bundle_pyodide --nltk-data ./nltk_data --site site
   for = "/pyodide/*"
   [headers.values]
     Cache-Control = "public, max-age=86400"
+
+# /py/* (copied pipeline modules the worker fetches) gets no Cache-Control override on purpose:
+# it must stay in sync with worker.mjs after each deploy, so Netlify's default applies.

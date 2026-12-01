@@ -9,9 +9,11 @@ Read this index first, then the notes your task needs. Notes are condensed from 
 | [entity-ruler.md](entity-ruler.md) | Fixing systematic NER mistakes with patterns |
 | [noun-chunks-lemmas.md](noun-chunks-lemmas.md) | Noun phrases and lemmas (and handing lemmas to NLTK) |
 | [dependency-parsing.md](dependency-parsing.md) | Subject-verb-object, adjectives describing nouns, navigating the tree |
-| [displacy.md](displacy.md) | Rendering parses/entities to static HTML/SVG at build time |
+| [displacy.md](displacy.md) | Background only: displaCy is not part of the shipped contract |
 
 Key project facts:
-- spaCy runs **only in the Netlify build** (no WebAssembly wheels exist for spaCy or its compiled dependencies).
-- `movie_reviews` is all lowercase, which weakens NER (see entities.md).
+- spaCy runs **only in the Netlify build** (no WebAssembly wheels exist for spaCy or its compiled dependencies). Live results have `"spacy": null`.
+- Your API (`docs/plan.md` §3.3): `load_nlp()`, `lemmas(doc)`, `extract(doc, sections)` in `pipeline/spacy_features.py`; patterns in `pipeline/entity_patterns.jsonl`; false positives in `ENTITY_BLOCKLIST`.
+- The library is mostly cased (5 speeches, 4 songs); the 4 sample reviews are lowercase, which weakens NER there (see entities.md).
 - Hand lemmas to the NLTK module as `list[str]`; never make NLTK code import spaCy.
+- Open review findings on your module: `docs/reviews/build-pipeline-engineer-on-spacy-expert.md`.

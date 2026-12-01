@@ -2,8 +2,10 @@
 
 ## Decision: pin `nltk==3.9.4` everywhere
 The same `pipeline/nltk_features.py` runs in two places:
-1. **Netlify build** (CPython 3.12), over the review dataset.
-2. **Browser** (Pyodide 314.0.8, Python 3.14.2), on the user's own review.
+1. **Netlify build** (CPython 3.13; verified venv 3.13.18), over the 13 library texts.
+2. **Browser** (Pyodide 314.0.8, Python 3.14.2), on the user's own speech or lyrics.
+
+Parity holds across that Python gap (3.13 CPython == 3.14 Pyodide on our inputs; `tests/test_parity.py`).
 
 Pyodide 314.0.8 ships **nltk 3.9.4** as a built-in package (from `pyodide-lock.json` on the jsDelivr CDN; the recipe is `pyodide/pyodide-recipes/packages/nltk/meta.yaml`, depending on `regex`). Pinning the build to the same version means identical tokenizers, lexicon and code.
 

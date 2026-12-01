@@ -41,8 +41,8 @@ def test_deterministic(built, tmp_path):
 def test_index_matches_texts(built):
     idx = json.loads((built / "index.json").read_text())
     ids = [t["id"] for t in idx["texts"]]
-    assert ids == sorted(ids)
-    assert ids == [p.stem for p in sorted((built / "texts").glob("*.json"))]
+    assert len(ids) == len(set(ids))
+    assert sorted(ids) == [p.stem for p in sorted((built / "texts").glob("*.json"))]
     for row in idx["texts"]:
         t = json.loads((built / "texts" / f"{row['id']}.json").read_text())
         assert row["n_sections"] == len(t["sections"])

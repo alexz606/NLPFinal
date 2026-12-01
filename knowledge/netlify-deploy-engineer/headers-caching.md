@@ -29,8 +29,13 @@ Browsers revalidate on every request (cheap 304s); Netlify's CDN keeps the file 
 |---|---|---|
 | `/*.html`, `/app.js`, `/styles.css` | Netlify default | changes each deploy |
 | `/data/*` | `public, max-age=300` | regenerated each build; short cache is fine |
-| `/pyodide/nltk_data.zip`, `/py/*` | `public, max-age=86400` | rarely changes; must stay in sync with `worker.mjs`, so not `immutable` |
+| `/pyodide/nltk_data.zip` | `public, max-age=86400` | rarely changes; unhashed name, so not `immutable` |
+| `/py/*` (copied `pipeline/*.py`) | Netlify default, **no override** | the worker loads these alongside `worker.mjs`. A 1-day cache could pair a new `worker.mjs` with stale Python files |
 | Pyodide core + packages | set by jsDelivr | versioned URL, long cache |
+
+## Security headers in our config
+- `/*`: `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin` (the browser sends only the origin to cross-origin sites; the full path stays private).
+- No CSP yet. The page loads Pyodide from `cdn.jsdelivr.net`, so a CSP `script-src` would need that host. Out of scope for this fix round.
 
 ## WebAssembly MIME type
 Pyodide's docs say any static host works if it "correctly sets the WASM MIME type and CORS headers". We load `.wasm` from jsDelivr, so Netlify serves no `.wasm` files.

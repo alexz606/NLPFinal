@@ -8,10 +8,10 @@ user-invocable: false
 
 - `from nltk.sentiment import SentimentIntensityAnalyzer`; `sia.polarity_scores(s)` returns `neg`, `neu`, `pos`, `compound` (compound in [-1, 1], rounded to 4 places by NLTK).
 - Labels: compound >= 0.05 positive, <= -0.05 negative, otherwise neutral (VADER authors' convention).
-- Score **each sentence**, then average per section and per review. Measured on `movie_reviews`: whole-document accuracy 0.635, mean of sentence compounds (threshold 0.1) 0.679.
+- Score **each sentence** (original case), then `compound_mean` per section and per text, plus pos/neu/neg shares per section. `sentiment_only(text, kind)` is the same code path for evaluation. On all 2,000 `movie_reviews`: whole-document 0.635, sentence mean (threshold 0.1) 0.682.
 - Rules VADER applies: negation (`N_SCALAR = -0.74`), boosters (`B_INCR = 0.293`), ALL-CAPS emphasis (`C_INCR = 0.733`), "but" shifts weight to the clause after it, "!" amplifies. `compound` = normalize(sum, alpha=15).
-- `movie_reviews` is lowercased, so the ALL-CAPS rule never fires there; user-typed reviews keep case.
-- Weaknesses: sarcasm, domain words ("unpredictable plot"), long documents. Present as "lexicon-based tone", not ground truth.
+- `movie_reviews` is lowercased, so the ALL-CAPS rule never fires there; speeches, lyrics and user text keep case.
+- Weaknesses: sarcasm, domain words ("unpredictable plot"), archaic or poetic wording in speeches and hymns, long documents. Present as "lexicon-based tone", not ground truth.
 - Needs data package `vader_lexicon`.
 
 ## Deeper reference

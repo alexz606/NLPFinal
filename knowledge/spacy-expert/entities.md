@@ -17,7 +17,7 @@
 | LOC | Non-GPE locations, mountain ranges, bodies of water | Places |
 | PRODUCT | Objects, vehicles, foods, etc. | (not shown) |
 | EVENT | Named hurricanes, battles, wars, sports events | (optional) |
-| WORK_OF_ART | Titles of books, songs, etc. (in reviews: mostly movie titles) | Works |
+| WORK_OF_ART | Titles of books, songs, etc. | (not shown) |
 | LAW, LANGUAGE, DATE, TIME, PERCENT, MONEY, QUANTITY, ORDINAL, CARDINAL | ... | not shown |
 
 ## Accuracy per label (en_core_web_sm 3.8.0 meta.json)
@@ -32,19 +32,25 @@
 | WORK_OF_ART | 0.474 | 0.335 | 0.393 |
 | FAC | 0.390 | 0.315 | 0.349 |
 
-→ Show PERSON, GPE, NORP with confidence; mark WORK_OF_ART and FAC as "possible" or leave them out.
+→ The app shows people (PERSON), places (GPE, LOC, FAC) and groups (NORP, ORG) only, with a "found automatically; may contain mistakes" note.
+
+## Errors seen on our texts (first build)
+- Inaugural speeches: salutations and generic nouns tagged ORG ("Fellow-Citizens", "Government", "Nation", "Hemisphere", "Presidential"), "Normandy"/"Khe Sahn" as PERSON, run-on GPEs ("North and South, East").
+- Songs: "Pilgrim feet" as PERSON, "shield" as ORG.
+- Fixes: EntityRuler patterns for names the model misses (see entity-ruler.md) and `ENTITY_BLOCKLIST` (normalized keys, each with a comment) in `spacy_features.py` for false positives, because the ruler can add but not delete.
 
 ## Lowercased reviews (verified on `movie_reviews`)
 `movie_reviews` text is all lowercase. On the first 100 reviews spaCy still found 889 PERSON, 160 GPE, 121 NORP and 119 ORG mentions. On one review it found `alan moore`/PERSON and `michael jackson`/PERSON but tagged `campbell` as ORG and missed `batman` and `superman`.
 Implications:
 - Expect lower recall and more ORG/PERSON confusion than the meta.json scores (which come from cased text).
-- The "Analyze your own review" path doesn't run spaCy at all (browser).
-- If the team wants an entity showcase, consider a small cased sample (e.g. IMDB test reviews) analyzed at build time. That's a dataset-curator + orchestrator decision.
+- The "Analyze your own" path doesn't run spaCy at all (browser).
+- The cased speeches and songs are the entity showcase; the 4 sample reviews show the lowercase weakness (name fragments, possessives and surnames as ORG/GPE; evaluation-docs-analyst review).
 
-## Aggregation rules for the JSON
-- Normalize: lowercase, strip leading "the", collapse whitespace; keep the most frequent surface form for display.
-- Per review: `{"text", "label", "group", "count", "sections": [indexes]}` sorted by count desc, then text.
-- Drop: single-character entities, entities that are just numbers, and anything in `pipeline/patterns/entity_blocklist.txt`.
+## Aggregation rules for the JSON (as built, `docs/plan.md` §3.3)
+- Key: lowercase, leading "the " removed. `text` = most frequent surface form, `label` = most frequent label, `count` = mentions, `sections` = indexes where `s.char_start <= ent.start_char < s.char_end`, `source` = `"ruler"` if `ent.ent_id_` is set else `"model"`.
+- `entities = {people, places, groups}`, each capped at 30, sorted count desc then key asc.
+- Drop: keys under 2 characters, keys without a letter, and anything in `ENTITY_BLOCKLIST`.
+- Per-section counts in `spacy.sections` are mentions, not distinct entities.
 
 ## Sources
 - https://spacy.io/usage/linguistic-features#named-entities

@@ -9,7 +9,7 @@ user-invocable: false
 - Branch per task: `<agent>/<short-task>` (e.g. `nltk/vader-sections`). Never commit straight to `main` except docs the project lead asks for.
 - Small PRs (< 400 changed lines where possible) with a description: what, why, how tested, screenshots for UI.
 - A PR merges only when: tests pass, the Netlify Deploy Preview builds, and the QA agent (or orchestrator for docs) approves.
-- Don't commit generated files (`site/data/`, `nltk_data/`) or secrets.
+- Don't commit generated files (`site/data/`, `site/py/`, `site/pyodide/nltk_data.zip`, `nltk_data/`, `node_modules/`) or secrets.
 - Commit messages: imperative summary line, blank line, details.
 
 ## Deeper reference

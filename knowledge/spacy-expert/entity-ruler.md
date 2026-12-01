@@ -21,12 +21,13 @@ ruler.add_patterns([{"label": "PERSON", "pattern": [{"LOWER": "batman"}]}])
 - Validate patterns: `nlp.add_pipe("entity_ruler", config={"validate": True})`.
 
 ## Pattern files
-JSONL, one pattern per line, loaded with `ruler.from_disk("pipeline/patterns/entity_ruler.jsonl")` and saved with `ruler.to_disk(...)`.
+JSONL, one pattern per line. Ours: `pipeline/entity_patterns.jsonl` (21 patterns in the first build, case-sensitive `ORTH` token patterns, every one with an `"id"`), loaded in `load_nlp()` with `nlp.add_pipe("entity_ruler", before="ner", config={"validate": True})` then `ruler.from_disk(path)`.
 
 ## When to use it in this project
-- Lowercase `movie_reviews`: token patterns with `LOWER` match regardless of case. Good for frequent characters or actors the model misses (e.g. superheroes as PERSON/WORK_OF_ART).
-- Remove false positives with a blocklist applied after NER (the ruler adds, it doesn't delete).
-- Keep the pattern list short and justified (each line has a reason in a comment file). Measure the effect on a hand-labelled sample of 30 reviews before and after.
+- Names and places the small model misses in our texts ("the United States", "America", "Americans" as NORP, "Columbia", ...). Keep only patterns you checked on our texts.
+- **Pitfall (review B1):** a bare one-token pattern before `ner` blocks the model from extending the span. The bare `Union` pattern turned "Soviet Union" into "Soviet" + "Union" and overrode the model 140 times. Prefer multi-token patterns (e.g. `[{"LOWER":"the"},{"ORTH":"Union"}]`) and test the longer names that contain the token.
+- Remove false positives with `ENTITY_BLOCKLIST` applied after NER (the ruler adds, it doesn't delete).
+- `source: "ruler"` in the output comes from `ent.ent_id_`, so every pattern needs an `id`.
 
 ## Sources
 - https://spacy.io/usage/rule-based-matching#entityruler

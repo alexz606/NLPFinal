@@ -16,12 +16,13 @@ Use when creating, auditing or fixing an agent.
 - [ ] **"Read `knowledge/<name>/INDEX.md` first"** instruction.
 - [ ] Job, deliverables (file paths), must-nots (including the Netlify-only rule).
 - [ ] Handoff note format.
-- [ ] Memory update instruction.
+- [ ] Memory update instruction, with the **Memory to save** fallback for read-only tasks.
+- [ ] "`docs/plan.md` wins over a stale note" rule.
 
 ## Knowledge folder
 - [ ] `INDEX.md` lists every note with "read when".
 - [ ] Every note cites official sources with links; verified facts say so with the date.
-- [ ] No contradictions with `CLAUDE.md` / `knowledge/orchestrator/project-decisions.md`.
+- [ ] No contradictions with `docs/plan.md`, `CLAUDE.md` or `knowledge/orchestrator/project-decisions.md` (grep for old file names, versions and sizes after every contract change).
 
 ## Model choice rules
 | Model | Use for | Our agents |

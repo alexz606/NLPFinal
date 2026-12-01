@@ -36,7 +36,7 @@ Tips from the docs:
 - **Exclude**: not loaded at all.
 - "Disabling the parser will make spaCy load and run much faster", **but** we need it for noun chunks and dependencies, so keep it.
 
-Measured speed: load + parse a 3.6k-word text took 0.75 s on CPU. 2,000 reviews of ~790 words each should take about 1–3 minutes in the build.
+Measured speed: load + parse a 3.6k-word text took 0.75 s on CPU. The build parses only the 13 library texts (largest 2,385 words), so spaCy takes seconds; evaluation is VADER only and never runs spaCy.
 
 ## Sources
 - https://spacy.io/usage/models (installation via pip, production)

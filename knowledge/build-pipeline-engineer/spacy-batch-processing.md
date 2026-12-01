@@ -1,26 +1,27 @@
-# Running spaCy over the dataset (spacy.io › Processing Pipelines)
+# Running spaCy over the library (spacy.io › Processing Pipelines)
 
 ```python
-nlp = spacy.load("en_core_web_sm")
-pairs = ((text, {"id": rid}) for rid, text in reviews)        # stream, don't build big lists
-for doc, ctx in nlp.pipe(pairs, as_tuples=True, batch_size=64):
-    results[ctx["id"]] = spacy_features.extract(doc)
+nlp = spacy_features.load_nlp()                       # model + EntityRuler before "ner"
+results = [nltk_features.analyze(e["text"], e["kind"]) for e in library]
+docs = list(nlp.pipe([r["text"] for r in results], batch_size=SPACY_BATCH_SIZE))   # 64
+for entry, r, doc in zip(library, results, docs):
+    r["nltk"]["lemma_richness"] = nltk_features.lemma_richness(spacy_features.lemmas(doc))
+    spacy_block = spacy_features.extract(doc, r["sections"])
 ```
+- Parse `r["text"]` (the normalized text from `analyze`), so spaCy char offsets match the sections.
 - "Process the texts **as a stream** using `nlp.pipe` and buffer them in batches, instead of one-by-one. This is usually much more efficient."
-- `as_tuples=True` carries the review id along with each doc.
-- `nlp.pipe` returns a generator (index it only after `list(...)`).
-- `n_process > 1` uses multiprocessing. It can help on 2,000 docs but makes memory use and log order less predictable; start with `n_process=1`.
-- Don't keep `Doc` objects around; extract plain data immediately (Docs hold a lot of memory).
+- `nlp.pipe` returns a generator (index it only after `list(...)`). With 13 texts, holding the Docs is fine; for thousands, consume the generator per text.
+- `as_tuples=True` can carry an id with each doc; `n_process > 1` uses multiprocessing (not needed here).
 
 ## Ordering of work in `build.py`
-1. Load the dataset sample (sorted, seeded).
-2. Sections from `sections.split()` (shared by NLTK and spaCy).
-3. NLTK features per review (fast).
-4. spaCy features via `nlp.pipe` (slowest step, ~1–3 min for 2,000 reviews on CPU at the measured 0.75 s per 3.6k words).
-5. Merge: lemma-based richness = `nltk_features.lemma_richness(spacy_lemmas)`.
-6. Validate, write JSON, print the size report.
-7. Evaluation (`evaluate.py`) over the full `movie_reviews` and `sentence_polarity` sets (VADER only, ~1 min).
+1. `dataset.load_library()` (13 texts in manifest order).
+2. `nltk_features.analyze(text, kind)` per text (sections + NLTK block).
+3. spaCy via `nlp.pipe` (the slowest step).
+4. Merge: `lemma_richness`, `extract(doc, sections)`.
+5. Validate with `jsonschema`, write `texts/<id>.json`, `index.json`, `build_info.json`, print the size report. With `--only ID`, rewrite just that text.
+6. Evaluation is a **separate** command: `python -m pipeline.evaluate --out site/data/eval.json` (VADER only, about 8 s).
 
 ## Sources
 - https://spacy.io/usage/processing-pipelines#processing
 - https://spacy.io/api/language#pipe
+- `pipeline/build.py`, `docs/plan.md` §3.5

@@ -18,12 +18,12 @@ Definitions and references as documented by the LexicalRichness project (README;
 README example on a 57-word text: TTR 0.684, RTTR 5.166, MATTR(25) 0.835, MTLD(0.72) 46.79, HD-D(42) 0.747, Yule's K 153.89.
 
 ## Why the project uses MATTR (window 50)
-- TTR falls as texts get longer, so it can't compare reviews of different lengths. Moving windows remove most of that length effect.
-- MATTR works per section as long as the section has ≥ 50 tokens (most `movie_reviews` sections do: ~790 words / 5 parts). Shorter sections fall back to TTR, flagged in the JSON.
+- TTR falls as texts get longer, so it can't compare a 105-word song with a 2,385-word speech. Moving windows remove most of that length effect.
+- MATTR needs ≥ 50 tokens. Many sections are shorter (song stanzas, short speech paragraphs): then `mattr = ttr` and `mattr_window = n`, so the JSON says which was used. Explain this in the UI tooltip and the report.
 - It's easy to explain: "share of different words in every 50-word stretch".
 
 ## Lemma vs surface form
-Compute both: surface (NLTK tokens) and lemma-based (spaCy lemmas). The gap shows how much variety is just inflection (run/ran/running).
+Compute both: surface (NLTK tokens, `nltk.richness`) and lemma-based (spaCy lemmas, `nltk.lemma_richness`, built texts only). The gap shows how much variety is just inflection (run/ran/running).
 
 ## Sources
 - https://github.com/LSYS/LexicalRichness (README: formulas and references)

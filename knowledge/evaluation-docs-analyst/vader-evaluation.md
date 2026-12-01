@@ -1,6 +1,21 @@
 # Evaluating VADER on labelled reviews
 
-## Verified baselines (2026-12-01, nltk 3.10.4; 3.9.4 gives identical VADER output)
+## As built: `python -m pipeline.evaluate --out site/data/eval.json`
+Prediction = `"pos"` if score ≥ threshold. Results, in order (first build, nltk 3.9.4):
+| id | Data | Method | Threshold | n | Accuracy |
+|---|---|---|---|---|---|
+| `reviews_sample_document` | seeded sample | VADER compound of the whole review text | 0.0 | 200 | 0.625 |
+| **`reviews_sample_sentence_mean`** (headline) | seeded sample | mean of sentence compounds, `sentiment_only(text, "review")` = the app's method | 0.1 | 200 | **0.660** |
+| `reviews_full_document` | all `movie_reviews` | whole review | 0.0 | 2,000 | 0.635 |
+| `reviews_full_sentence_mean` | all `movie_reviews` | sentence mean | 0.1 | 2,000 | 0.682 (0.6815) |
+| `sentence_polarity_full` | all `sentence_polarity` | snippet compound | 0.0 | 10,662 | 0.612 (0.6118) |
+
+- Sample = 100 pos + 100 neg, `random.Random(42)` on sorted fileids (`dataset.eval_reviews("sample")`).
+- `eval.json` also holds per-label precision/recall/F1, confusion matrices (rows = gold, columns = predicted), up to 8 sample errors sorted by fileid, and dataset credits.
+- `evaluate.py` gives a Wilson interval with each accuracy and a fold check (threshold chosen on folds 1-5, reported on 6-10). n = 200 is small: quote the interval in prose.
+- Numbers in `site/content/about.json` are checked against `eval.json` by `tests/test_about_numbers.py`; never type a number by hand without that test.
+
+## Research baselines (2026-12-01, nltk 3.10.4; 3.9.4 gives identical VADER output)
 | Setting | Data | Accuracy |
 |---|---|---|
 | Whole review → `polarity_scores(raw)["compound"] >= 0` → pos | `movie_reviews`, 2,000 | **0.635** |
@@ -13,7 +28,7 @@ Interpretation:
 - Averaging sentences helps (+4.4 points) because long reviews mix praise and complaint; this supports the app's per-section design.
 - The 0.1 threshold for the mean was chosen during research on the same data. Say so, or choose it on folds 1–5 (`cv000–cv499`) and report on folds 6–10.
 
-## Procedure for `pipeline/evaluate.py`
+## Research procedure (before `evaluate.py` existed)
 ```python
 from nltk.corpus import movie_reviews as mr
 from nltk.metrics import accuracy, ConfusionMatrix, precision, recall, f_measure
@@ -50,7 +65,7 @@ Sample 20 errors with `random.Random(42)` and tag each:
 | Lowercase | no caps emphasis available |
 
 ## What to show in the app (About panel)
-Three accuracy numbers, the confusion matrix for the main setting, one sentence on what VADER is, the limitations list, and dataset credits.
+The headline (sample, sentence mean) with n and interval, the full-set reference numbers, the confusion matrix for the headline, one sentence on what VADER is, the limitations list (social-media lexicon applied to speeches and hymns; small n), and dataset credits.
 
 ## Sources
 - https://www.nltk.org/howto/sentiment.html

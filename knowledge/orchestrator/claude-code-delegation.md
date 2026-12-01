@@ -7,6 +7,8 @@
 
 Automatic delegation uses each agent's `description`; "use proactively" in a description encourages it.
 
+**Gotcha (observed in this project):** project agents only load in a session started after `.claude/agents/` exists. If the folder was created mid-session, start a new session before delegating.
+
 ## The orchestrator as main thread
 - "When an agent runs as the main thread with `claude --agent`, it can spawn subagents using the Agent tool."
 - `tools: Agent(worker, researcher)` would restrict which types it can spawn. **This allowlist only applies to the main-thread agent.** Our orchestrator lists plain `Agent`, so it can spawn any project agent.
@@ -26,6 +28,7 @@ Custom subagents spawned from the main conversation start in the background by d
 
 ## Persistent memory
 Each agent has `memory: project` → `.claude/agent-memory/<agent>/MEMORY.md` (committed, shared). The first 200 lines / 25 KB load into the agent's prompt.
+In the first build, agents on read-only tasks (the Wave 4 peer reviews) could not write memory, and only 4 of 12 agents ended with a `MEMORY.md`. Agent prompts now ask for a **Memory to save** list in the handoff; record it for them.
 
 ## Sources
 - https://code.claude.com/docs/en/sub-agents
