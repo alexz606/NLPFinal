@@ -27,26 +27,41 @@ MAX_MODIFIERS = 5
 COPULAS = {"be", "seem", "become", "remain", "look", "feel", "sound"}
 
 # Systematic false positives of the small model on our texts (the ruler can
-# add entities but cannot delete them).  Keys are normalised entity keys.
-# Each was seen on an inaugural address or song and is not a name.
-ENTITY_BLOCKLIST = frozenset({
-    "fellow-citizens",         # 1789: salutation tagged ORG
-    "human race",              # 1789: ORG
-    "presidential",            # 1865: ORG
-    "government", "nation",    # generic nouns tagged ORG
-    "hemisphere",              # 1961: ORG
-    "divided",                 # 1961: PERSON
-    "speaker", "chief justice",  # titles, not names
-    "north and south, east",   # 1961: run-on GPE
-    "nourish",                 # 2009: NORP
-    "pilgrim feet",            # America the Beautiful: PERSON
-    "shield",                  # Amazing Grace: ORG
-})
+# add entities but cannot delete them).  Keys are normalised entity keys and
+# the value is where it was seen.  Blocking is by exact key, so a genuine
+# entity that is spelled the same (e.g. an ORG called "Government", or Al Gore
+# as "gore") is hidden too; that trade-off is accepted for this corpus.
+ENTITY_BLOCKLIST = {
+    "fellow-citizens": "1789 salutation tagged ORG",
+    "human race": "1789 ORG",
+    "presidential": "1865 ORG",
+    "government": "generic noun tagged ORG",
+    "nation": "generic noun tagged ORG",
+    "hemisphere": "1961 ORG",
+    "divided": "1961 PERSON",
+    "speaker": "title, not a name",
+    "chief justice": "title, not a name",
+    "north and south, east": "1961 run-on GPE",
+    "north and south": "1865 LOC, weak",
+    "west": "1961/2009 LOC, weak (West Virginia etc. keep their own key)",
+    "nourish": "2009 NORP",
+    "pilgrim feet": "America the Beautiful PERSON",
+    "shield": "Amazing Grace ORG",
+    "critique": "review cv000-29416 PERSON (common noun)",
+    "creepy": "review cv000-29590 NORP (adjective)",
+    "gore": "reviews PERSON (violence, not Al Gore)",
+    "bee": "review cv001-18431 ORG (spelling bee)",
+    "republican": "1789 NORP, lowercase adjective",
+}
 
+# Single-token surnames the model labels wrongly in lowercase reviews.
+LABEL_OVERRIDES = {"baldwin": "PERSON", "campbell": "PERSON", "reese": "PERSON"}
+# Fragments that duplicate a fuller key.
+KEY_ALIASES = {"states": "united states"}
 
 def load_nlp() -> "spacy.language.Language":
     """en_core_web_sm with an entity_ruler placed before ``ner``."""
-    nlp = spacy.load(MODEL_NAME)
+    nlp = spacy.load(MODEL_NAME)   # MODEL_VERSION must match requirements.txt
     if nlp.meta["version"] != MODEL_VERSION:
         raise RuntimeError(
             f"{MODEL_NAME} {nlp.meta['version']} loaded; pinned version is {MODEL_VERSION}")
@@ -69,13 +84,17 @@ def lemmas(doc) -> list[str]:
 
 # ---------------------------------------------------------------- helpers
 def _section_finder(sections: list[dict]):
-    starts = [s["char_start"] for s in sections]
+    """Map a char offset to a section index.  Sections are sorted by
+    char_start first; text before the first start (or in a gap) belongs to the
+    previous section, or to the first one."""
+    ordered = sorted(sections, key=lambda s: s["char_start"])
+    starts = [s["char_start"] for s in ordered]
 
     def find(char: int):
-        if not sections:
+        if not ordered:
             return None
         i = bisect.bisect_right(starts, char) - 1
-        return sections[max(i, 0)]["index"]
+        return ordered[max(i, 0)]["index"]
     return find
 
 
@@ -88,6 +107,30 @@ def _norm_key(text: str) -> str:
 
 def _clean(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
+
+
+def _strip_brackets(text: str) -> str:
+    """Cut an entity span at its first unbalanced bracket."""
+    depth, out = 0, []
+    for ch in text:
+        if ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            if depth == 0:
+                break                      # unbalanced closer: drop it and the rest
+            depth -= 1
+        out.append(ch)
+    if depth:                              # unbalanced opener: keep the part before it
+        cut = re.search(r"[(\[{]", "".join(out))
+        head = "".join(out)[:cut.start()] if cut else "".join(out)
+        out = list((head if head.strip() else "".join(out)[cut.start() + 1:]) if cut else head)
+    return "".join(out)
+
+
+def _clean_entity(text: str) -> str:
+    text = _strip_brackets(_clean(text))
+    text = re.sub(r"[\u2019']s?$", "", text) if re.search(r"[\u2019']s?$", text) else text
+    return _clean(text)
 
 
 def _rank(items, key_fn):

@@ -1,5 +1,5 @@
-import { el, clear, int, badge, badges } from "../lib/dom.js";
-import { renderResult, spacyUnavailablePanel, panel } from "../lib/panels.js";
+import { el, clear, int, badge } from "../lib/dom.js";
+import { renderResult } from "../lib/panels.js";
 
 const LIMIT = 20000;
 const EXAMPLE = "Amazing grace! How sweet the sound\nThat saved a wretch like me!\nI once was lost, but now am found;\nWas blind, but now I see.";
@@ -15,7 +15,10 @@ const STAGE_TEXT = {
   module: "Preparing the analyzer…",
   analyze: "Reading your text…",
 };
-const GETTING_READY = "Getting ready. The first time, your browser downloads the analyzer (a few megabytes); next time it is much faster.";
+const STAGE_ORDER = ["pyodide", "nltk", "data", "module", "analyze", "ready"];
+const GETTING_READY = "Getting ready. The first time, your browser downloads the analyzer; next time it is much faster.";
+const WARM_FAILED = "The analyzer couldn't be downloaded yet. It will try again when you press Analyze.";
+const count = (s) => [...s].length; // code points, the same unit the worker uses
 
 let clientPromise = null;
 function client() {
@@ -51,13 +54,12 @@ export async function render(main, ctx) {
     el("p", {}, "Paste a speech, essay or song lyrics. It runs in your browser: your text is not uploaded anywhere. ", badge("nltk")),
     el("p", {}, badge("spacy"), " runs only when the site is built, so people, places and phrases are not available here."),
     form, errorHost, resultsHost);
-  const unavailable = spacyUnavailablePanel();
-  main.append(unavailable);
   ctx.ready(h1, "Analyze your own speech or lyrics");
 
   let busy = false;
   let warmed = false;
-  let lastStage = null;
+  let rank = -1; // highest known stage announced so far
+  let warmDone = false;
 
   function setStatus(text, detailText = "") {
     if (status.textContent !== text) status.textContent = text;
@@ -67,18 +69,27 @@ export async function render(main, ctx) {
   function onProgress(p) {
     if (!ctx.isCurrent()) return;
     progress.hidden = false;
-    if (typeof p.pct === "number") progress.value = p.pct;
-    if (p.stage !== lastStage) {
-      lastStage = p.stage;
-      setStatus(`${STAGE_TEXT[p.stage] || "Working…"}${typeof p.pct === "number" ? ` ${Math.round(p.pct)}%` : ""}`, p.message || "");
-    }
+    const hasPct = typeof p.pct === "number" && Number.isFinite(p.pct);
+    if (hasPct) progress.value = Math.max(0, Math.min(100, p.pct));
+    else progress.removeAttribute("value"); // indeterminate
+    detail.textContent = p.message ? String(p.message).slice(0, 160) : "";
+    const r = STAGE_ORDER.indexOf(p.stage);
+    // Unknown stage: keep the previous text. Repeated or out-of-order stage: do not touch the live region.
+    if (r <= rank) return;
+    rank = r;
+    setStatus(p.stage === "ready" ? "Analyzer ready." : `${STAGE_TEXT[p.stage]}${hasPct ? ` ${Math.round(p.pct)}%` : ""}`, p.message || "");
   }
 
   function updateCounter() {
-    const n = input.value.length;
+    const n = count(input.value);
     const over = n > LIMIT;
     counter.textContent = over ? `${int(n)} / ${int(LIMIT)} characters: too long` : `${int(n)} / ${int(LIMIT)} characters`;
     counter.classList.toggle("over", over);
+  }
+
+  function warmFailed() {
+    warmed = false;
+    if (ctx.isCurrent() && !busy) { progress.hidden = true; rank = -1; setStatus(WARM_FAILED); }
   }
 
   async function warm() {
@@ -88,15 +99,16 @@ export async function render(main, ctx) {
       const c = await client();
       if (!c.isSupported()) return;
       c.warmUp(onProgress).then(() => {
-        if (ctx.isCurrent() && !busy) { progress.hidden = true; lastStage = null; setStatus("Analyzer ready."); }
-      }, () => { warmed = false; });
-    } catch (e) { warmed = false; }
+        warmDone = true;
+        if (ctx.isCurrent() && !busy) { progress.hidden = true; setStatus("Analyzer ready."); }
+      }, warmFailed);
+    } catch (e) { warmFailed(); }
   }
 
-  function showError(code, message, retry) {
+  function showError(code, message, retry, n) {
     const texts = {
       empty: "There are no words to analyze. Paste some text and try again.",
-      too_long: `That text is ${int(input.value.length)} characters. The limit is ${int(LIMIT)} (roughly 3,000 words). Shorten it and try again.`,
+      too_long: `That text is ${int(n || count(input.value))} characters. The limit is ${int(LIMIT)} (roughly 3,000 words). Shorten it and try again.`,
       wasm_unsupported: "This browser can't run the analyzer (it needs WebAssembly). Try a current version of Chrome, Edge, Firefox or Safari. You can still browse the Library.",
       load_failed: "The analyzer couldn't be downloaded. Check your connection and try again.",
       python_error: "Something went wrong while analyzing your text. Try again, or try a shorter text.",
@@ -120,20 +132,18 @@ export async function render(main, ctx) {
   async function run() {
     if (busy) return;
     clear(errorHost);
-    input.removeAttribute("aria-invalid");
-    input.setAttribute("aria-describedby", "counter");
     const text = input.value;
     if (text.trim() === "") { setStatus(""); showError("empty"); return; }
-    if (text.length > LIMIT) { setStatus(""); showError("too_long"); return; }
+    if (count(text) > LIMIT) { setStatus(""); showError("too_long"); return; }
     busy = true;
     submit.disabled = true;
     submit.textContent = "Analyzing…";
     resultsHost.setAttribute("aria-busy", "true");
     resultsHost.classList.add("dim");
-    lastStage = null;
+    if (warmDone) rank = -1;
     progress.value = 0;
     progress.hidden = false;
-    setStatus(GETTING_READY);
+    setStatus(warmDone ? "Reading your text…" : GETTING_READY);
     try {
       const c = await client();
       const data = await c.analyzeText(text, kind.value, onProgress);
@@ -144,7 +154,6 @@ export async function render(main, ctx) {
       wrap.append(h2);
       renderResult(data, wrap);
       resultsHost.append(wrap);
-      unavailable.remove();
       setStatus("Done. Results are below.");
       h2.focus();
     } catch (err) {
@@ -152,7 +161,7 @@ export async function render(main, ctx) {
       const code = err && err.code ? err.code : "unexpected";
       if (code === "load_failed" || code === "wasm_unsupported") warmed = false;
       setStatus("");
-      showError(code, err && err.message, () => run());
+      showError(code, err && err.message, () => run(), err && Number.isFinite(err.n) ? err.n : count(input.value));
     } finally {
       busy = false;
       submit.disabled = false;
@@ -164,7 +173,11 @@ export async function render(main, ctx) {
   }
 
   kind.addEventListener("change", () => { hint.textContent = HINTS[kind.value]; });
-  input.addEventListener("input", updateCounter);
+  input.addEventListener("input", () => {
+    updateCounter();
+    input.removeAttribute("aria-invalid");
+    input.setAttribute("aria-describedby", "counter");
+  });
   input.addEventListener("focus", warm);
   exampleBtn.addEventListener("click", () => {
     input.value = EXAMPLE;

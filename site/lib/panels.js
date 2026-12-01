@@ -9,11 +9,15 @@ import { chartAvailable, mountChart, toneChartConfig, varietyChartConfig, topWor
 
 // ---- small helpers -----------------------------------------------------------
 
+// One word per place: Stanza (stanzas), Paragraph (paragraphs) or Part (equal_chunks or unknown).
+export function partWord(rule, plural = false) {
+  const one = rule === "stanzas" ? "Stanza" : rule === "paragraphs" ? "Paragraph" : "Part";
+  return plural ? `${one}s` : one;
+}
+
 export function partWords(sections) {
   const rule = sections[0] && sections[0].rule;
-  if (rule === "stanzas") return { one: "Stanza", many: "stanzas" };
-  if (rule === "paragraphs") return { one: "Paragraph", many: "paragraphs" };
-  return { one: "Part", many: "parts" };
+  return { one: partWord(rule), many: partWord(rule, true).toLowerCase() };
 }
 
 function partList(indexes, words) {
@@ -39,12 +43,12 @@ export function panel({ title, source, how, testid, id }) {
   return root;
 }
 
-function labelWithTip(label, tipText) {
-  return el("span", { class: "label-tip" }, label, tipText ? tip(label, tipText) : null);
+function labelWithTip(label, tipText, name) {
+  return el("span", { class: "label-tip" }, label, tipText ? tip(name || label, tipText) : null);
 }
 
-function tile(value, label, tipText) {
-  return el("div", { class: "stat" }, el("span", { class: "stat-value" }, value), el("span", { class: "stat-label" }, labelWithTip(label, tipText)));
+function tile(value, label, tipText, name) {
+  return el("div", { class: "stat" }, el("span", { class: "stat-value" }, value), el("span", { class: "stat-label" }, labelWithTip(label, tipText, name)));
 }
 
 function emptyNote(text) {
@@ -109,7 +113,7 @@ export function summaryTiles(data) {
     tile(int(data.nltk.counts.n_words), "Words", "Every word counted, repeats included."),
     tile(int(data.nltk.counts.n_sentences), "Sentences", "Sentences found by NLTK's sentence splitter. Song lines count as sentences."),
     tile(int(n), words.one === "Part" ? "Parts" : `${words.one}s`, "The text is cut into parts so you can see how it changes."),
-    tile(toneSpan(sent.compound_mean, sent.label), "Overall tone (−1 to +1)", "How positive or negative the words are, from −1 (very negative) to +1 (very positive), using the VADER word list. This is the average over sentences."),
+    tile(toneSpan(sent.compound_mean, sent.label), "Overall tone (−1 to +1)", "How positive or negative the words are, from −1 (very negative) to +1 (very positive), using the VADER word list. This is the average over sentences.", "overall tone"),
     tile(data.nltk.richness.overall.mattr === null ? "n/a" : data.nltk.richness.overall.mattr.toFixed(2), "Vocabulary variety", "Share of different words in every 50-word stretch, averaged. Higher means less repetition."),
   );
   return row;
@@ -142,10 +146,10 @@ export function tonePanel(data) {
   const last = rows[rows.length - 1];
   const summary = rows.length === 1
     ? "This text has one part, so there is nothing to compare across parts."
-    : `Tone by part: starts ${first.tone} (${signed(first.compound)} in ${first.label}), lowest in ${lo.label} (${signed(lo.compound)}, ${lo.tone}), highest in ${hi.label} (${signed(hi.compound)}, ${hi.tone}), ends ${last.tone} (${signed(last.compound)} in ${last.label}). ${rows.length} parts.`;
+    : `Tone by part: starts ${first.tone} (${signed(first.compound)} in ${first.label}), lowest in ${lo.label} (${signed(lo.compound)}, ${lo.tone}), highest in ${hi.label} (${signed(hi.compound)}, ${hi.tone}), ends ${last.tone} (${signed(last.compound)} in ${last.label}). ${rows.length} parts.${rows.length > 24 ? ` Every few ${words.one.toLowerCase()} numbers are shown on the axis; hover a bar or see the table for all ${rows.length}.` : ""}`;
   const table = dataTable({
     caption: "Tone by part",
-    headers: ["Part", "Sentences", "Tone", "Positive %", "Neutral %", "Negative %"],
+    headers: [words.one, "Sentences", "Tone", "Positive %", "Neutral %", "Negative %"],
     rows: rows.map((r) => ({ cells: [r.label, int(r.sentences), toneText(r.compound, r.tone, true), pct(r.pos), pct(r.neu), pct(r.neg)] })),
   });
   p.append(
@@ -248,7 +252,7 @@ export function varietyPanel(data) {
   }));
   const valid = rows.filter((r) => r.mattr !== null);
   let summary;
-  if (rows.length === 1) summary = "This text has one part, so there is nothing to compare across parts.";
+  if (rows.length === 1) summary = `This text has one part, so there is nothing to compare across parts. The whole text scores ${overall === null ? "n/a" : overall.toFixed(2)}.`;
   else if (valid.length) {
     const min = valid.reduce((a, r) => (r.mattr < a.mattr ? r : a), valid[0]);
     const max = valid.reduce((a, r) => (r.mattr > a.mattr ? r : a), valid[0]);
@@ -258,12 +262,12 @@ export function varietyPanel(data) {
   const f2 = (v) => (v === null || v === undefined ? "n/a" : v.toFixed(2));
   const table = dataTable({
     caption: "Vocabulary variety by part",
-    headers: ["Part", "Words", "Different words", "Vocabulary variety", "Different-word ratio", "Words used once"],
+    headers: [words.one, "Words", "Different words", "Vocabulary variety", "Different-word ratio", "Words used once"],
     rows: rows.map((r) => ({ cells: [r.label, int(r.n_words), int(r.n_types), f2(r.mattr), f2(r.ttr), r.hapax === null ? "n/a" : pct(r.hapax)] })),
   });
   const legend = el("ul", { class: "legend" },
     el("li", {}, el("span", { class: "swatch swatch-bar", "aria-hidden": "true" }), " Each part"),
-    el("li", {}, el("span", { class: "swatch swatch-dash", "aria-hidden": "true" }), ` Whole text ${f2(overall)}`),
+    rows.length > 1 ? el("li", {}, el("span", { class: "swatch swatch-dash", "aria-hidden": "true" }), ` Whole text ${f2(overall)}`) : null,
     rows.some((r) => r.short) ? el("li", {}, el("span", { class: "swatch swatch-hatch", "aria-hidden": "true" }), " Hatched = fewer than 50 words") : null);
   p.append(
     legend,
@@ -288,10 +292,7 @@ export function lemmaPanel(data) {
     testid: "lemma-richness",
   });
   const l = data.nltk.lemma_richness;
-  if (!l) {
-    p.append(el("p", { class: "empty", text: "Not available for your own text: finding base words needs spaCy." }));
-    return p;
-  }
+  if (!l) return p; // only called for built texts, which always have it
   p.append(
     el("div", { class: "stats" },
       tile(int(l.n_lemma_types), "Distinct base words", "Different words after grouping forms like run, ran and running."),
@@ -492,7 +493,7 @@ export function partsPanel(data, rootForJump) {
     cells.push(topWords || "none");
     return { cells, part: i };
   });
-  const headers = ["Part", "Sentences", "Words", "Tone", "Variety"];
+  const headers = [words.one, "Sentences", "Words", "Tone", "Variety"];
   const group = [{ span: 3, content: sr("Part details") }, { span: 2, content: badges("nltk") }];
   if (sp) { headers.push("People", "Places", "Groups"); group.push({ span: 3, content: badges("spacy") }); }
   headers.push("Most-used words");
@@ -515,10 +516,9 @@ export function sourcePanel(data) {
 }
 
 export function spacyUnavailablePanel() {
-  const p = panel({ title: "People, places, groups and phrases", source: "spacy", testid: "spacy-unavailable" });
+  const p = panel({ title: "People, places, groups, phrases and base words", source: "spacy", testid: "spacy-unavailable" });
   p.append(
-    el("p", { text: "Not available for your own text." }),
-    el("p", { text: "spaCy runs only at build time, so people, places and noun phrases aren't available for your own text." }),
+    el("p", { text: "spaCy runs only at build time, so people, places, noun phrases and base words aren't available for your own text." }),
     el("p", {}, "You can see them for every text in the ", el("a", { href: "#/", text: "Library" }), "."),
   );
   return p;
@@ -533,7 +533,7 @@ export function renderResult(data, parent) {
   list.push(topWordsPanel(data), collocationsPanel(data));
   if (!live) list.push(entitiesPanel(data), nounPhrasesPanel(data), aspectsPanel(data));
   list.push(partsPanel(data, parent));
-  if (live) list.push(lemmaPanel(data), spacyUnavailablePanel());
+  if (live) list.push(spacyUnavailablePanel());
   else list.push(sourcePanel(data));
   append(parent, list);
   return parent;

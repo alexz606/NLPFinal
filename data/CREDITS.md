@@ -42,7 +42,7 @@ The 200-review sample is pinned by a SHA-256 of its sorted fileids (`test_eval_s
 
 ## Lyrics: notes for reviewers
 
-- All four songs were typed by hand from the standard public-domain texts. No scan was checked, and no URL was verified, so no URL is recorded.
+- All four songs were typed by hand from the standard public-domain text, not checked against a scan. No URL was verified, so no URL is recorded.
 - Home on the Range: stanza 1 and the chorus are kept. Stanzas 3 and 4 are the two traditional verses as popularized in the 1910 Lomax text. This is **not** the 1873 text.
 - "Amazing Grace" uses modernised spelling. "The Star-Spangled Banner" and "America the Beautiful" are printed with standard apostrophes.
 - Open item: someone should compare the four files against a scan before the About page cites them as the 1779, 1814, 1911 and 1873/1910 texts.

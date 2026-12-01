@@ -13,9 +13,12 @@ export function cardTitle(t) {
 function meter(compound, label) {
   const pos = Math.max(0, Math.min(100, ((compound + 1) / 2) * 100));
   const cls = toneInfo(label).cls;
-  return el("div", { class: "meter", "aria-hidden": "true" },
-    el("span", { class: "meter-tick" }),
-    el("span", { class: `meter-dot meter-${cls}`, style: `left:${pos}%` }));
+  return el("div", { class: "meter-wrap", "aria-hidden": "true" },
+    el("span", { text: "−1" }),
+    el("div", { class: "meter" },
+      el("span", { class: "meter-tick" }),
+      el("span", { class: `meter-dot meter-${cls}`, style: `left:${pos}%` })),
+    el("span", { text: "+1" }));
 }
 
 function card(t) {
