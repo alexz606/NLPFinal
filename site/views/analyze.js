@@ -108,7 +108,7 @@ export async function render(main, ctx) {
   function showError(code, message, retry, n) {
     const texts = {
       empty: "There are no words to analyze. Paste some text and try again.",
-      too_long: `That text is ${int(n || count(input.value))} characters. The limit is ${int(LIMIT)} (roughly 3,000 words). Shorten it and try again.`,
+      too_long: `The text is longer than ${int(LIMIT)} characters (yours has ${int(n || count(input.value))}; the limit is roughly 3,000 words). Shorten it and try again.`,
       wasm_unsupported: "This browser can't run the analyzer (it needs WebAssembly). Try a current version of Chrome, Edge, Firefox or Safari. You can still browse the Library.",
       load_failed: "The analyzer couldn't be downloaded. Check your connection and try again.",
       python_error: "Something went wrong while analyzing your text. Try again, or try a shorter text.",

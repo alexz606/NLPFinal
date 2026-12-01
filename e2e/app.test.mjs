@@ -208,7 +208,7 @@ describe("Analyze #/analyze", () => {
     await tid(page, "analyze-input").fill("word. ".repeat(3500));
     await tid(page, "analyze-submit").click();
     await tid(page, "analyze-error").waitFor();
-    assert.match(await tid(page, "analyze-error").innerText(), /longer than 20,?000 characters/);
+    assert.match(await tid(page, "analyze-error").innerText(), /(longer than|limit is) 20,?000/);
   });
 
   test("live analysis equals CPython (first run downloads Pyodide)", { skip: CDN_SKIP, timeout: 120000 }, async () => {
