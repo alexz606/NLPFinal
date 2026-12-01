@@ -95,8 +95,13 @@ globalThis.fetch = async (url, init) => {
   try { return new Response(await readFile(fileURLToPath(u)), { status: 200 }); }
   catch { return new Response("not found", { status: 404 }); }
 };
-parentPort.on("message", (data) => globalThis.onmessage && globalThis.onmessage({ data }));
+// Browsers hold messages until the worker script has run; do the same so none are dropped.
+const early = [];
+let booted = false;
+parentPort.on("message", (data) => (booted ? globalThis.onmessage({ data }) : early.push(data)));
 await import(workerData.workerUrl);
+booted = true;
+for (const data of early) globalThis.onmessage({ data });
 parentPort.postMessage({ type: "__booted" });
 `;
 

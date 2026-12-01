@@ -63,6 +63,7 @@ export const route = (base, hash) => `${base}#${hash}`;
 export const tid = (page, id) => page.getByTestId(id);
 
 export function siteBuilt() {
+  if (process.env.BASE_URL) return null; // external server (deploy preview / dev server)
   const miss = ["index.html", "app.js", "data/index.json"].filter((f) => !existsSync(path.join(SITE, f)));
   return miss.length ? `missing site/{${miss.join(",")}}: frontend (T9) or build not present` : null;
 }

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Speech &amp; Lyrics Analyzer</title>
+  <meta name="description" content="Explore the tone, vocabulary and names in speeches, songs and reviews, scored with NLTK and spaCy.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.1/dist/chart.umd.min.js" defer></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <a class="brand" href="#/">Speech &amp; Lyrics Analyzer</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="#/" data-testid="nav-library">Library</a></li>
+        <li><a href="#/analyze" data-testid="nav-analyze">Analyze your own</a></li>
+        <li><a href="#/about" data-testid="nav-about">About the model</a></li>
+        <li><a href="#/resources" data-testid="nav-resources">Resources</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main id="main" tabindex="-1">
+    <noscript><p>This app needs JavaScript to draw the results.</p></noscript>
+  </main>
+  <footer class="site-footer">
+    <p id="build-info" class="muted small"></p>
+    <p>
+      <a href="https://github.com/alexz606/NLPFinal" target="_blank" rel="noopener noreferrer" data-testid="footer-repo-link">GitHub repository<span aria-hidden="true"> &#8599;</span><span class="sr-only"> (opens in a new tab)</span></a>
+      &middot;
+      <a href="https://github.com/alexz606/NLPFinal/blob/main/docs/GUIDE.md" target="_blank" rel="noopener noreferrer" data-testid="footer-guide-link">Project guide<span aria-hidden="true"> &#8599;</span><span class="sr-only"> (opens in a new tab)</span></a>
+      &middot;
+      <a href="#/resources">Resources</a>
+      &middot;
+      <a href="#/resources">Data credits</a>
+    </p>
+  </footer>
+</body>
+</html>
