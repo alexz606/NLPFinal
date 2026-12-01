@@ -13,7 +13,7 @@ Contents: 1 Principles, 2 Source badges, 3 Color tokens, 4 Layout and shared com
 1. **Say where it came from.** Every result panel carries a badge: NLTK, spaCy, or spaCy + NLTK (section 2).
 2. **Never color alone.** Tone is always: color + glyph (▲ ▼ ●) + word + number (section 3.3).
 3. **Same scale everywhere.** Tone is always −1 to +1; variety is always 0 to 1; bars start at 0.
-4. **Built and live results look the same.** Text detail and Analyze share panel code (`lib/panels.js`). Live results just have the spaCy parts replaced by an "unavailable" note.
+4. **Built and live results look the same.** Text detail and Analyze share panel code. Live results just have the spaCy parts replaced by one "unavailable" note. (File and plugin names are the frontend's choice; see section 11.)
 5. **Plain words first, number second, method third** (method lives in "How this works").
 6. **Model output can be wrong.** Wherever spaCy finds names, say "found automatically; may contain mistakes".
 7. All user and corpus text enters the DOM with `textContent` (plan rule).
@@ -49,12 +49,12 @@ Every panel root gets `data-source` and a badge in its header row.
 | People / Places / Groups (`entities-*`) | `spacy` | spaCy | spaCy named-entity recognizer plus a hand-made name list |
 | Key phrases (`noun-phrases`) | `spacy` | spaCy | spaCy noun chunks |
 | Things and how they're described (`aspects`) | `spacy` | spaCy | spaCy noun chunks + adjectives |
-| Parts table: columns Tone, Variety, Words | `nltk` | NLTK in the column group header | |
-| Parts table: columns People, Places, Groups | `spacy` | spaCy in the column group header | |
-| Library card: Tone, Variety | NLTK mini badge on the line | `NLTK` | |
-| Library card: "N names" | spaCy mini badge on the line | `spaCy` | |
+| Parts table: columns Tone, Variety, Words | `nltk` | NLTK in the column group header | "One row per part, NLTK scores on the left" (7.3) |
+| Parts table: columns People, Places, Groups | `spacy` | spaCy in the column group header | "spaCy counts on the right" (7.3) |
+| Library card: Tone, Variety | NLTK mini badge on the line | `NLTK` | Same as the Tone and Variety panels |
+| Library card: "N names" | spaCy mini badge on the line | `spaCy` | Same as the People / Places / Groups panels |
 | About: accuracy tables | `nltk` | NLTK | VADER is an NLTK tool |
-| Analyze: unavailable panel (`spacy-unavailable`) | `spacy` | spaCy | |
+| Analyze: unavailable panel (`spacy-unavailable`) | `spacy` | spaCy | spaCy runs only at build time (5.3) |
 
 Page header of Text detail also has a one-line legend: "Badges show which tool made each result: **NLTK** counts and scores words; **spaCy** finds people, places and phrases." with both badges inline.
 
@@ -101,18 +101,34 @@ Light is `:root`. Dark is applied by `@media (prefers-color-scheme: dark) { :roo
   --spacy-fg: #CDB9FF;  --spacy-bg: #2B2150;
   --error-fg: #FF8A80;  --error-bg: #4A2326;
 } }
-:root[data-theme="dark"] { /* same values as the dark block above */ }
+:root[data-theme="dark"] {
+  --bg: #0F141B;          --surface: #181F29;
+  --ink: #E8ECF2;         --ink-muted: #A9B3C2;
+  --border: #2E3948;      --border-strong: #7D8999;
+  --accent: #8AB4FF;      --focus: #8AB4FF;
+  --on-accent: #0F141B;
+  --neg: #FF8A80;  --neg-tint: #4A2326;
+  --pos: #6CC4E0;  --pos-tint: #17394A;
+  --neu: #9AA6B5;  --band: #243041;
+  --series: #F0B45A;
+  --grid: #2E3948;
+  --nltk-fg: #FFD08A;   --nltk-bg: #3A2A0A;
+  --spacy-fg: #CDB9FF;  --spacy-bg: #2B2150;
+  --error-fg: #FF8A80;  --error-bg: #4A2326;
+}
 ```
+
+The dark values are written out twice on purpose (once under the media query, once under `[data-theme="dark"]`) because CSS custom properties cannot be shared between a media query and a selector without a build step. Both blocks must stay identical; the implementer may instead generate one from the other, as long as the resulting values are the same.
 
 Why these hues: negative = red-orange, positive = blue-teal (a red/green pair fails for red-green color blindness); neutral = slate grey; NLTK = amber, spaCy = violet (neither collides with the tone colors).
 
-### 3.2 Measured contrast (WCAG 2.2 relative luminance formula)
+### 3.2 Contrast table (UNVERIFIED until a script run is pasted here)
 
-Computed by hand with `L = 0.2126 R + 0.7152 G + 0.0722 B` (sRGB linearized) and ratio `(L1+0.05)/(L2+0.05)`, rounded to 2 decimals. **Not executed by a script in this session** (no shell was available to me); the verification snippet in the handoff recomputes all rows. Targets: text ≥ 4.5:1, chart marks / borders / focus ring ≥ 3:1.
+Computed by hand with `L = 0.2126 R + 0.7152 G + 0.0722 B` (sRGB linearized) and ratio `(L1+0.05)/(L2+0.05)`, rounded to 2 decimals. **Not executed by a script**, so treat every number as unverified. The source of truth is the QA axe run in light and dark schemes (section 9); if axe and this table disagree, axe wins and the token is changed here. Targets: text ≥ 4.5:1, chart marks / borders / focus ring ≥ 3:1.
 
 | Pair (foreground on background) | Light | Dark | Target | Pass |
 |---|---|---|---|---|
-| `--ink` on `--surface` | 16.5 | 13.98 | 4.5 | yes |
+| `--ink` on `--surface` | 16.50 | 13.98 | 4.5 | yes |
 | `--ink` on `--bg` | 15.40 | 15.59 | 4.5 | yes |
 | `--ink-muted` on `--surface` | 7.85 | 7.82 | 4.5 | yes |
 | `--ink-muted` on `--bg` | 7.33 | 8.72 | 4.5 | yes |
@@ -149,6 +165,8 @@ Not tested because decorative and always duplicated by text: `--band` (neutral z
 
 Format of a tone value anywhere in the UI: `▲ Positive +0.42` (glyph, word, signed number with a real minus `−`, 2 decimals; JSON has 4 dp, round for display). In dense spots (table cells, tooltips) keep all three: `▼ −0.31 Negative`.
 
+**The label always comes from the JSON `label` field** (`sentiment.label`, `sections[i].label`, `sentences[i].label`, `index.json` `sentiment_label`). The frontend never recomputes a label from the number. Because the number is rounded to 2 dp for display, a part can show `+0.05` with the word "Neutral" (the true value was 0.0499) or `+0.05` with "Positive" (0.0500); that is expected and not a bug. Bar color, glyph and word always follow the label, never the displayed number.
+
 ### 3.4 Typography and spacing
 
 - Font stack `system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`. Base 1 rem = 16 px; body line-height 1.55; reading text (`sentence-text`) 1.0625 rem / 1.75, max width 68ch.
@@ -166,7 +184,7 @@ Format of a tone value anywhere in the UI: `▲ Positive +0.42` (glyph, word, si
 ```
 +--------------------------------------------------------------------------+
 | [Skip to main content]   (visible only on focus)                         |
-| Speech & Lyrics Analyzer     Library  Analyze your own  About  Resources |  <header> <nav aria-label="Main">
+| Speech & Lyrics Analyzer  Library  Analyze your own  About the model  Resources |  <header> <nav aria-label="Main">
 +--------------------------------------------------------------------------+
 | <main id="main" tabindex="-1">  ... view ...                             |
 +--------------------------------------------------------------------------+
@@ -178,7 +196,10 @@ Format of a tone value anywhere in the UI: `▲ Positive +0.42` (glyph, word, si
 - Brand "Speech & Lyrics Analyzer" is a link to `#/` (not an h1; each view owns exactly one `<h1>`).
 - Nav links: `nav-library` "Library", `nav-analyze` "Analyze your own", `nav-about` "About the model", `nav-resources` "Resources". Current page has `aria-current="page"` **and** a 3 px underline (not color alone). On ≤ 640 px the nav wraps to two rows (no hamburger: fewer moving parts).
 - Footer: `footer-repo-link` → https://github.com/alexz606/NLPFinal ("GitHub repository"), `footer-guide-link` → https://github.com/alexz606/NLPFinal/blob/main/docs/GUIDE.md ("Project guide"), a link "Resources" to `#/resources` (no testid; the header one owns `nav-resources`), "Data credits" also → `#/resources`. External links open in a new tab with `rel="noopener noreferrer"` and visually hidden text " (opens in a new tab)" plus a ↗ glyph.
-- On every route change: set `document.title` to "<View name> · Speech & Lyrics Analyzer", move focus to the new view's `<h1>` (`tabindex="-1"`), and scroll to top. This is what screen-reader and keyboard users need in a hash-routed app.
+- **Route changes and focus.** Always set `document.title` to "<View name> · Speech & Lyrics Analyzer". Then:
+  - **First page load (no prior route): do not move focus and do not scroll**, so the skip link and the nav stay the first Tab stops and the browser announces the page title itself.
+  - **Every later `hashchange`:** move focus to the new view's `<h1>` and scroll to top. This is what screen-reader and keyboard users need in a hash-routed app.
+  - Every `<h1>` has `tabindex="-1"` (focusable by script only). `<main id="main" tabindex="-1">` is the skip-link target (`href="#main"`).
 - `<noscript>` message in `index.html`: "This app needs JavaScript to draw the results."
 
 ### 4.2 Panel (card) component
@@ -196,7 +217,7 @@ Format of a tone value anywhere in the UI: `▲ Positive +0.42` (glyph, word, si
 
 ### 4.3 Metric tooltip component (`.tip`)
 
-Each metric label is followed by a `<button type="button" class="tip" aria-describedby="tip-<id>" aria-label="What is Vocabulary variety?">?</button>` (min 24x24 px target). The tip text lives in `<span role="tooltip" id="tip-<id>" hidden>`. Shown on hover **and** keyboard focus; dismissible with Esc; stays visible while the pointer is over it (WCAG 1.4.13). Text copy is in section 7. Tip box: `--surface` background, 1 px `--border-strong`, `--ink` text, max-width 32ch.
+Each metric label is followed by a `<button type="button" class="tip" aria-describedby="tip-<id>" aria-label="What is Vocabulary variety?">?</button>` (24x24 px target: the one allowed exception to the 40 px button height in section 9, permitted by WCAG 2.5.8 because it meets the 24 px minimum). The `aria-label` uses a plain name passed separately from the visible label (for example "What is overall tone?", not "What is Overall tone (−1 to +1)?"). The tip text lives in `<span role="tooltip" id="tip-<id>" hidden>`. Shown on hover **and** keyboard focus; click or tap only ever shows it (never toggles it off), so it works on touch screens, and it stays open until blur, a tap elsewhere or Esc. Esc is handled by a `document`-level listener while a tip is visible (works for hover, too); it stays visible while the pointer is over it (WCAG 1.4.13). The tip box must not be clipped by a scroll container (use `position: fixed` from the button's rect) and must stay inside the viewport (`max-width: min(32ch, calc(100vw - 32px))`). Text copy is in section 7. Tip box: `--surface` background, 1 px `--border-strong`, `--ink` text, max-width 32ch.
 
 ### 4.4 Stat tile (summary row)
 
@@ -221,7 +242,7 @@ Inaugural addresses                                  (h2, testid library-group-s
 | John F. Kennedy · 1961      | | Abraham Lincoln · 1865      |
 | 1,366 words · 27 parts      | | 701 words · 14 parts        |
 | Tone  ▲ Positive +0.18  [NLTK]| ...
-|   -1 |------●---------| +1  |   (meter: marker position = tone)
+|  −1 |------●---------| +1   |   (meter: marker position = tone; "−1" and "+1" are real text)
 | Vocabulary variety 0.78 [NLTK]|
 | 24 names found       [spaCy]|
 +-----------------------------+ +-----------------------------+
@@ -233,9 +254,12 @@ Sample reviews                                       (testid library-group-revie
 
 - Cards: CSS grid, `repeat(auto-fill, minmax(260px, 1fr))`, gap 16 px. A card is one `<a href="#/text/<id>" data-testid="text-card-<id>">` containing `<h3>` title. Whole card clickable; focus ring on the card; hover raises border color to `--border-strong`.
 - Group headings use `index.json` `groups[].label` in manifest order; group container `data-testid="library-group-<groupId>"`.
-- Card title: `title` (reviews: "Movie review pos/cv000_29590" is ugly: show "Sample review" + small line "ID cv000_29590"; frontend derives from `id`/`title`). Subtitle: `author · year` (omit nulls).
-- Tone meter: 100% wide, 8 px high track `--band`, center tick at 0, a 12 px marker (`--pos`/`--neg`/`--neu` fill, 2 px `--ink` outline). It is `aria-hidden`; the line above it holds the real values.
-- Numbers: Tone from `compound_mean` + `sentiment_label`; variety from `mattr`; "N names found" from `n_entities` ("1 name found" singular).
+- **`index.json` keys used by each card line** (each text entry): `id` (link target and testid), `title`, `author` and `year` (subtitle, omit nulls), `group` (which section the card sits in), `label` (reviewer's rating for reviews: `pos` / `neg`), `n_words`, `n_sections` (the "27 parts" count), `compound_mean` and `sentiment_label` (tone line and meter), `mattr` (variety line), `n_entities` (names line). Groups come from the top-level `groups[]` (`id`, `label`). If a key is absent the line is omitted, never shown as "undefined" or "null".
+- **Card title rule.** Prefer `display_title` and `subtitle` if the build emits them (requested from build-pipeline-engineer; see section 11). Until then the frontend derives them: if `group === "reviews"`, title is "Sample review" and the small line is "ID " + the review number taken from `id` (ids look like `review-neg-cv000-29416`: take the last two hyphen-separated parts and join them with `_`, giving `cv000_29416`; if `id` does not match `^review-(pos|neg)-(.+)-(\d+)$`, show `title` unchanged). For all other groups the title is `title`.
+- **The card is the one exception to "Tone (−1 to +1)".** It has no room for the full label, so the card line reads "Tone" and the scale is carried by the meter's end labels, the real text "−1" and "+1" at each end of the track.
+- **Part word on the card.** "27 parts" uses `partWord` (section 7): the text's own word ("27 stanzas") when `sections[0].rule` is known, else "parts". `index.json` has no `rule`, so cards say "parts" until the build adds a `section_word`; the Text detail page uses the specific word.
+- Tone meter: 100% wide, 8 px high track `--band`, center tick at 0, a 12 px marker (`--pos`/`--neg`/`--neu` fill, 2 px `--ink` outline), end labels as above. The track is `aria-hidden`; the line above it holds the real values.
+- Numbers: Tone from `compound_mean` + `sentiment_label` (label never recomputed, see 3.3); variety from `mattr`; "N names found" from `n_entities` ("1 name found" singular).
 - Reading order in the card: title → author/year → counts → tone → variety → names.
 - States: loading ("Loading the library…" in `role="status"`, 6 skeleton cards of fixed height 168 px); error and empty in section 8.
 
@@ -284,7 +308,7 @@ Summary tiles:  Words 1,366 | Sentences 52 | Parts 27 | Overall tone ▲ Positiv
 (8) Key phrases                                    [spaCy]   testid noun-phrases
 (9) Things and how they're described              [spaCy]   testid aspects
 
-(10) Parts at a glance (table, one row per part; button "Jump to text" per row)
+(10) Parts at a glance (table, one row per part; button "Jump to Part N" per row)
 (11) Where this text comes from: credit, license, note, link  (from `source`)
 ```
 
@@ -293,11 +317,12 @@ Details:
 - **Summary tiles** use: `n_words`, `n_sentences`, `sections.length`, `nltk.sentiment.compound_mean` + `label`, `nltk.richness.overall.mattr`.
 - **Panel (1)** and **(3)** specs: section 6.1, 6.2. The "Sentence mix" is a CSS stacked bar (not Chart.js), computed from `nltk.sentiment.sentences[].label`: three segments whose widths are the percentages. No text sits on the colored fills (contrast is not guaranteed there); the labels are in a caption line **below** the bar in `--ink`, always present: "Positive 41% · Neutral 36% · Negative 23% (of 52 sentences)". Segment fills: `--pos`, `--neu`, `--neg`. Bar segments separated by 2 px `--surface` gaps, and each segment has a distinct pattern for grayscale: positive solid, neutral diagonal hatch (`repeating-linear-gradient`), negative dots (`radial-gradient`). The caption is the real information.
 - **Panel (2) "The text, highlighted by tone"** (`sentence-text`): for each section, `<h3>` with the section label ("Stanza 2"), then a `<p>` rebuilt from `text` using sentence offsets (`char_start`/`char_end`); text between sentences is written as plain text nodes. For `kind: lyrics` keep line breaks (`white-space: pre-wrap`). Each sentence is `<span class="sent sent-pos|sent-neu|sent-neg" data-label="positive|neutral|negative" data-compound="0.6705">` and contains: a leading marker `<span class="sent-mark" aria-hidden="true">▲</span>` (small, 0.75 em), the sentence text, and a visually hidden `<span class="sr-only">(positive, +0.67)</span>` after the text, so screen readers get the word and number. Highlight "on": positive = `--pos-tint` background, negative = `--neg-tint` background, neutral = no background; plus 3 px bottom border: positive solid, negative dashed, neutral none (a second non-color cue). "Highlight tone" off: tints and borders removed, markers stay. "Show scores" on: after each sentence print `+0.67` in 0.75 rem `--ink-muted` (compound at 2 dp). Both are real `<input type="checkbox">` with `<label>`s, default: highlight on, scores off. **Sentences are not tab stops** (a speech has hundreds); hover shows a `title` with "Positive +0.67" as a mouse-only extra. Keyboard users use the scores checkbox and the table. The legend (same three glyph/word/number-range lines) sits above the text.
+  - **Long texts (screen-reader noise and DOM size).** A third checkbox, "Read the tone of every sentence aloud" (`toggle-announce`, section 10.1), controls the `sr-only` "(positive, +0.67)" spans: default **on** when the text has 60 sentences or fewer, default **off** above that. When off, the `sr-only` spans are not rendered (the visible glyph marker stays `aria-hidden`; the table and the part-level chart summary still carry the tone for screen readers). For texts over 100 sentences render the sentences of each part lazily: part 1 immediately, later parts when they come near the viewport, and always when "Jump to Part N" targets them. The legend and the marker glyphs stay on whether or not highlight is on.
 - **Panel (4) "Distinct base words"** (`lemma-richness`): from `nltk.lemma_richness`: tiles "Distinct base words" = `n_lemma_types`, "Words counted" = `n_lemmas`, "Vocabulary variety (base words)" = `mattr`. One sentence of comparison: "Counting 'run', 'ran' and 'running' as one word, this text uses 455 different base words, compared with 532 different word forms." (`n_types` from `nltk.counts`). If `lemma_richness` is null (live) see 5.3.
-- **Panel (7)**: three sub-columns, each `data-testid` on the column container: `entities-people` "People", `entities-places` "Places", `entities-groups` "Groups". Chip content (a plain `<li>`, not a button): `Abraham Lincoln ×2` then small muted `in parts 1, 4`; chips whose `source === "ruler"` carry a small text tag `list`. Under the column header: caption "Show 12 of 30" + button "Show all 30" when more than 12. Plain-language type words available in the chip's sr text: PERSON "person", GPE "country, city or state", LOC "natural place", FAC "building or site", NORP "nationality or group", ORG "organization". Footer line under all three: "Found automatically by spaCy, so there can be mistakes. Tag **list** means matched from our hand-made name list; no tag means found by spaCy's model." Section number lists: "in parts 1, 4" uses the section type word (Part / Paragraph / Stanza) from `sections[0].rule`; if more than 6 sections, show first 5 then "+3 more".
+- **Panel (7)**: three sub-columns. Each testid sits on the column `<div>` that holds that column's `<h3>`, its list and its "Show all" button (not on the `<ul>` alone). The "all three empty" message (8.2) is a **sibling above** the columns with `data-testid="entities-empty"`, outside all three column divs. Testids: `entities-people` "People", `entities-places` "Places", `entities-groups` "Groups". Chip content (a plain `<li>`, not a button): `Abraham Lincoln ×2` then small muted `in parts 1, 4`; chips whose `source === "ruler"` carry a small text tag `list`. Under the column header: caption "Show 12 of 30" + button "Show all 30" when more than 12. Plain-language type words available in the chip's sr text: PERSON "person", GPE "country, city or state", LOC "natural place", FAC "building or site", NORP "nationality or group", ORG "organization". Footer line under all three: "Found automatically by spaCy, so there can be mistakes. Tag **list** means matched from our hand-made name list; no tag means found by spaCy's model." Section number lists: "in parts 1, 4" uses the section type word (Part / Paragraph / Stanza) from `sections[0].rule`; if more than 6 sections, show first 5 then "+3 more".
 - **Panel (8) "Key phrases"** (`noun-phrases`): ranked list of up to 25, each row `text` + `×count` + `in parts ...`; first 10 shown, "Show all 25" button.
 - **Panel (9) "Things and how they're described"** (`aspects`): up to 20 rows: bold `phrase` (e.g. "amazing grace"), `×count`, then smaller "described as: amazing ×3, sweet ×1" from `modifiers`; `in parts ...`. First 8 shown, "Show all" button.
-- **Panel (10) "Parts at a glance"**: table columns: Part · Sentences · Words · [NLTK: Tone, Variety] · [spaCy: People, Places, Groups] · Most-used words (top 5 from `section_top_words`). Column group header row holds the badges. Each row's first cell holds `<button>` "Jump to Part 3" which scrolls to and focuses that part's `<h3>` in panel (2). On ≤ 640 px the table scrolls horizontally inside a `tabindex="0"` region with `role="region"` and an `aria-label`.
+- **Panel (10) "Parts at a glance"**: table columns: Part · Sentences · Words · [NLTK: Tone, Variety] · [spaCy: People, Places, Groups] · Most-used words (top 5 from `section_top_words`). Column group header row holds the badges. The table is `data-testid="parts-table"` (section 10.1). Each row's first cell holds `<button>` "Jump to Part 3" (the word follows `partWord`) which scrolls to and focuses that part's `<h3>` in panel (2). On ≤ 640 px the table scrolls horizontally inside a `tabindex="0"` region with `role="region"` and an `aria-label`.
 - **Panel (11) "Where this text comes from"**: `source.credit`, `source.license`, `source.note` (if not null), link to `source.url` (if not null). Not a source-badged panel.
 - Not found: unknown `<id>` → render the not-found message (section 8) with `data-testid="not-found"`.
 
@@ -327,17 +352,20 @@ status line (role="status", aria-live="polite")                      (analyze-st
 Results for your text    (h2; focus moves here)
 Summary tiles, then the same NLTK panels as Text detail: (1) Tone by part, (2) highlighted text,
 (3) Vocabulary variety by part, (5) Most-used words, (6) Word pairs, (10) Parts at a glance
-(without the spaCy columns), then:
-Distinct base words [spaCy + NLTK] (lemma-richness) -> unavailable state (one line)
-[spaCy] panel "Not available for your own text"   (spacy-unavailable)
+(without the spaCy columns). Panels (4) base words, (7) entities, (8) key phrases and (9) things
+are NOT drawn separately; instead one combined panel closes the results:
+[spaCy] "People, places, groups, phrases and base words"   (spacy-unavailable)
 ```
 
 - `analyze-kind`: a `<select>` with the three kinds: values `speech`, `lyrics`, `review`; labels as above (default Speech or essay). Native `<select>` (keyboard and screen-reader friendly).
-- `analyze-input`: `<textarea>`, min 10 rows, `aria-describedby` = counter + limit hint. Counter turns to the error style when > 20,000 and the submit stays enabled (so the client returns the `too_long` message in the standard error place), counter text "21,350 / 20,000 characters: too long". Also announced politely only on submit, not per keystroke.
-- `analyze-submit`: primary button "Analyze". While running: `disabled`, label "Analyzing…". Pre-warming: call `warmUp()` the first time the textarea gets focus or the button is clicked (never on page load, so Library visitors are not made to download the runtime).
-- "Use an example" (no testid contract; optional): fills the textarea with the first stanza of "Amazing Grace" (public domain, 1779) and sets kind to Song lyrics: "Amazing grace! How sweet the sound\nThat saved a wretch like me!\nI once was lost, but now am found;\nWas blind, but now I see." Frontend may hard-code this string.
-- `spacy-unavailable` panel (`data-source="spacy"`, spaCy badge) heading: "People, places, groups and phrases"; body exactly: "spaCy runs only at build time, so people, places and noun phrases aren't available for your own text." (plan wording), followed by "You can see them for every text in the Library." with a link to `#/`. It is visible before any analysis too (below the form), and again inside results.
-- `lemma-richness` in live results: panel rendered with the pair of badges and the body "Not available for your own text: finding base words needs spaCy." (decision: keep the panel so live and built layouts match; flagged for QA in section 11).
+- `analyze-input`: `<textarea>`, min 10 rows, `aria-describedby` = counter + limit hint. Counter turns to the error style when > 20,000 and the submit stays enabled (so the standard error place shows the `too_long` message), counter text "21,350 / 20,000 characters: too long". The counter is not a live region and is not announced per keystroke; the length problem is announced once, through `analyze-error` (`role="alert"`), on submit. `aria-invalid="true"` is set on the textarea at submit when the text is empty or too long, and cleared on the next `input` event.
+- `analyze-submit`: primary button "Analyze". While running: `disabled`, label "Analyzing…".
+- **Warm-up (decision).** `warmUp()` is called when the Analyze view opens (not on page load of other views, so Library visitors never download the runtime; a visitor who lands straight on `#/analyze` starts the download at once, which is what they asked for). `warmUp()` is idempotent; calling it again from submit is harmless and is the fallback. If warm-up fails, hide the `<progress>` and set the status to "The analyzer couldn't be downloaded yet. It will try again when you press Analyze." (no stuck "Getting ready…" text).
+- "Use an example" (`analyze-example`, optional but a stable handle for QA, section 10.1): fills the textarea with the first stanza of "Amazing Grace" (public domain, 1779) and sets kind to Song lyrics: "Amazing grace! How sweet the sound\nThat saved a wretch like me!\nI once was lost, but now am found;\nWas blind, but now I see." Frontend may hard-code this string.
+- **One "not available" message, in two places that never show together.**
+  - Before any result: only the one-line note in the intro (wireframe above). No panel.
+  - After a result: one `spacy-unavailable` panel (`data-source="spacy"`, spaCy badge) at the end of the results. Heading: "People, places, groups, phrases and base words"; body: "spaCy runs only at build time, so people, places, noun phrases and base words aren't available for your own text." (plan wording plus base words), then "You can see them for every text in the Library." with a link to `#/`. Do not prefix it with "Not available for your own text."
+  - There is **no separate `lemma-richness` panel** on Analyze. The `lemma-richness` testid exists only on Text detail; the combined `spacy-unavailable` panel covers base words. (Changes QA note 2 in section 11.)
 - Parts table in live mode omits the spaCy column group completely.
 - Results region keeps the previous result visible (dimmed 60% and `aria-busy="true"`) while a new analysis runs, then replaces it. On success: status text "Done. Results are below." and focus moves to the "Results for your text" heading.
 
