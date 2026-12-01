@@ -1,0 +1,29 @@
+# Review by Spencer (spacy-expert) of build-pipeline-engineer's work
+
+Scope: `pipeline/build.py`, `schema/*.schema.json`, `tests/test_build.py`, and real output in `site/data/texts/*.json`.
+Verified by re-running `load_nlp()` + `nltk_features.analyze` + `extract` for all 13 texts: `doc.text == normalised text` for all, `site/data` spacy block == fresh extract for all, `len(spacy.sections) == len(sections)` for all, no offset gaps between sections. Pipeline order: tok2vec, tagger, parser, attribute_ruler, lemmatizer, entity_ruler, ner.
+
+## Blocking
+None. Integration with `load_nlp()`, `lemmas(doc)` and `extract(doc, sections)` is correct (same normalised text and same `sections` object feed both libraries; one batched `nlp.pipe(..., batch_size=8)`; the spacy block is passed through unchanged; model version enforced by `load_nlp()`).
+
+## Should-fix
+1. `pipeline/build.py:92-98` and `:145` - `nltk_features.analyze` runs twice per text (once to get `normed`, again in `build_text`), and `build_text` trusts that `doc` matches `r["text"]`. Fix: in `build_text`, `assert doc.text == r["text"]` (raise BuildError), or have `build()` keep the first `analyze` result and pass it in. Offsets are only valid if these are equal; today they are, but a future change to `normalize` would fail silently.
+2. `pipeline/build.py:211` - `load_nlp()` raises `RuntimeError` (wrong model version, missing patterns file) which is not in the `except` tuple, so the build dies with a traceback instead of `build failed: ...`. Fix: add `RuntimeError` to the tuple (exit code is already non-zero either way).
+3. `schema/text.schema.json` (`$defs/spacy`, `$defs/entity`) - constraints are right on label enum (PERSON, GPE, LOC, FAC, NORP, ORG), source enum, and the 30/25/20 caps, but several invariants the module guarantees are not enforced: `entity.key` and `text` have no `minLength: 1`; `aspects[].modifiers` has no `maxItems: 5`; `model` and `model_version` are not pinned (`"const": "en_core_web_sm"` and `"const": "3.8.0"`); `spacy.sections` has no relation to `sections` (cannot be done in JSON Schema, so check it in build.py). Fix: add those keywords, and a `len(sp["sections"]) == len(sections)` check plus index equality in `build_text`.
+4. `tests/test_build.py:41-50` - weak assertions: the `ids == ... or set(ids) == ...` is always satisfied by the second clause, and `n_entities <= 90` cannot fail meaningfully. No test checks the spacy block at all. Fix: add (a) `t["spacy"]["model_version"] == "3.8.0"`, (b) `[s["index"] for s in t["spacy"]["sections"]] == [s["index"] for s in t["sections"]]`, (c) every entity `sections` index exists in `t["sections"]`, (d) `n_entities` equals the exact dedup count. Also `test_deterministic` rebuilds all 13 texts twice with spaCy; consider `--only` or a smaller manifest to keep CI fast.
+5. Entity quality (belongs to MY module, `pipeline/spacy_features.py`; I will fix it, not the build engineer). Real output shows these false positives or malformed keys, mostly in the reviews:
+   - Possessive and punctuation leaking into keys: `stan winston's`, `joe gould's`, `martin childs'`, and `tracy flick (reese witherspoon` (unbalanced paren). Fix in `_entities`: strip trailing `'s` / `'` and unbalanced brackets from `text` before `_norm_key`. Today these split one person into two rows (e.g. `tracy flick` and `tracy flick (reese witherspoon`).
+   - Wrong-label or non-name entities: `critique` PERSON and `gore` PERSON (violence, not Al Gore) in the negative reviews; `creepy` NORP; `reese` NORP (should be PERSON, part of Reese Witherspoon); `bee` ORG; `baldwin` GPE (should be PERSON); `campbell` ORG (PERSON in context). Fix: add `critique`, `creepy`, `bee`, `gore` (the reviews use it as a noun) to `ENTITY_BLOCKLIST`, and add reviews-specific EntityRuler patterns or a label-override table for single-token surnames (`baldwin`, `campbell`, `reese` -> PERSON). Caveat: the blocklist is global, so `gore` would also hide a real Al Gore in a speech; none of the 5 speeches mention him, so acceptable but documented.
+   - `jamie lee` (truncated "Jamie Lee Curtis") and `ians holm` (typo in the source review) are model/data errors; leave, mention in docs.
+   - Songs are clean: `God`/`Lord` PERSON via the ruler is a deliberate choice; `Solomon` PERSON and `Colorado` GPE are plausible. No change needed. The 4 songs have no blocked or spurious entities apart from the blocklist entries already present.
+
+## Nit
+1. `pipeline/build.py:146` - `batch_size=8` is fine for 13 texts; the knowledge note suggests 64 for larger corpora. Make it a constant.
+2. `pipeline/build.py:111` - `n_entities` counts keys after the 30-per-group cap, so it undercounts when a text is truncated. Cheap fix: also expose uncapped totals from `extract`, but that is a contract change (I would need to agree with you first). Leave as is for now; document "capped".
+3. Aspects quality (my module): `named mary kelly` (VBN `named` accepted as modifier), `anti sister`, `giving doth flow`, `american beauty` (a film title as aspect). Fix in `_is_modifier`: reject VBN/VBG with a `dobj`/`oprd` child or lemma in a small stoplist (`name`, `call`, `give`). Noun phrases such as `brave`, `good`, `blest` (adjectives used as nouns in songs) could be filtered with `root.tag_.startswith("NN")`. All in `spacy_features.py`.
+4. `pipeline/build.py:179` writes `spacy.__version__` into build_info while the text files carry the same in `spacy.spacy_version`; consistent today. A test asserting equality would lock it.
+5. `pipeline/entity_patterns.jsonl` sits in `pipeline/`, not in `pipeline/patterns/entity_ruler.jsonl` as my brief says; harmless, I will update my own docs rather than move it.
+
+## Handoff to me (Next owner: Spencer)
+Fix should-fix 5 and nit 3 in `pipeline/spacy_features.py` and `tests/test_spacy_features.py`. No contract change required.
+Build-pipeline-engineer: items 1-4 in Should-fix, plus nit 1.
