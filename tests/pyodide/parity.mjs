@@ -1,7 +1,7 @@
 // Parity runner (owner: qa-test-engineer). Usage:
 //   node tests/pyodide/parity.mjs <inputs.json> <out.json> [repoRoot]
 // Loads Pyodide 314.0.8 + built-in nltk, unpacks site/pyodide/nltk_data.zip, installs
-// site/py/pipeline/{__init__,sections,nltk_features}.py as the `pipeline` package, runs
+// the files listed in site/py/pipeline/files.json as the `pipeline` package, runs
 // analyze() on every input and writes {nltk, python, results:{id: analyze-output}}.
 // Python-side json.dumps(allow_nan=False) so a NaN would fail loudly.
 import { readFileSync, writeFileSync } from "node:fs";
@@ -21,7 +21,10 @@ py.unpackArchive(new Uint8Array(readFileSync(path.join(SITE, "pyodide/nltk_data.
   extractDir: "/home/pyodide",
 });
 py.FS.mkdirTree("/home/pyodide/pipeline");
-for (const f of ["__init__.py", "sections.py", "nltk_features.py"]) {
+// the single list of Python files the worker loads, written by pipeline.bundle_pyodide
+const FILES = JSON.parse(readFileSync(path.join(SITE, "py/pipeline/files.json"), "utf8"));
+if (!Array.isArray(FILES) || !FILES.includes("nltk_features.py")) throw new Error("bad site/py/pipeline/files.json");
+for (const f of FILES) {
   py.FS.writeFile(`/home/pyodide/pipeline/${f}`, readFileSync(path.join(SITE, "py/pipeline", f), "utf8"));
 }
 py.runPython(`

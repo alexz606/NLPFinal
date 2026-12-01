@@ -843,6 +843,12 @@
         {
           "additionalProperties": false,
           "properties": {
+            "caveats": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
             "credit": {
               "type": "string"
             },

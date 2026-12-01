@@ -218,6 +218,7 @@ def _noun_phrases(chunks, find):
 
 
 # ---------------------------------------------------------------- aspects
+ASPECT_BLOCKLIST = {"american beauty"}   # film title in review cv000-29416
 MODIFIER_VERB_STOPLIST = {"name", "call", "give"}
 
 
@@ -251,6 +252,8 @@ def _aspects(doc, chunks, find):
             return
         compounds = [c.text.lower() for c in root.children if c.dep_ == "compound" and c.i < root.i]
         aspect = " ".join(compounds + [aspect_root])
+        if aspect in ASPECT_BLOCKLIST:
+            return
         sec = find(char)
         for w in words:
             mods[aspect][w.text.lower()] += 1

@@ -1,6 +1,6 @@
 # Step-by-step guide: clone, build, test, deploy
 
-DRAFT (T8). Commands follow `docs/plan.md` section 8. They were not run end to end for this draft, because the pipeline files did not exist yet; T15 re-runs every step and fixes this page. Items marked TODO are decided later.
+The order is: clone, venv, data, build, test, serve, deploy. Commands match `netlify.toml` and the README.
 
 Repository: https://github.com/alexz606/NLPFinal
 
@@ -33,7 +33,7 @@ export NLTK_DATA=$PWD/nltk_data
 ## 4. Build the data locally
 ```bash
 python -m pipeline.build --out site/data                       # analyzes the 13 built-in texts, writes JSON
-python -m pipeline.evaluate --out site/data/eval.json          # VADER accuracy on labelled reviews (about 8 s)
+python -m pipeline.evaluate --out site/data/eval.json          # VADER accuracy on labelled reviews (about 25 s)
 python -m pipeline.bundle_pyodide --nltk-data ./nltk_data --site site   # browser data bundle + Python files
 ```
 Generated files (`site/data/`, `site/py/`, `site/pyodide/nltk_data.zip`) are never committed.
@@ -65,7 +65,7 @@ Tests that need the CDN can be skipped offline with `OFFLINE=1`.
 4. Click Deploy. The first build takes several minutes because it installs spaCy and the model.
 5. Open the `*.netlify.app` address. Every pull request also gets a deploy preview.
 
-TODO (T15): confirm the exact build command and headers against the final `netlify.toml`, and add the live URL.
+Settings that matter in `netlify.toml`: `publish = "site"`, `PYTHON_VERSION = "3.13"`, and a build command whose every line ends with `&&`, so any failing step fails the deploy. No environment variables are needed. To check a deploy, open it under Deploys in Netlify and read the log for `nltk_data OK` and the accuracy lines from `pipeline.evaluate`; pull requests get a deploy preview with its own URL.
 
 Netlify docs: [file-based configuration](https://docs.netlify.com/build/configure-builds/file-based-configuration/), [Python dependencies](https://docs.netlify.com/build/configure-builds/manage-dependencies/#python), [available software and PYTHON_VERSION](https://docs.netlify.com/build/configure-builds/available-software-at-build-time/), [deploy previews](https://docs.netlify.com/deploy/deploy-types/deploy-previews/).
 
@@ -76,6 +76,6 @@ Netlify docs: [file-based configuration](https://docs.netlify.com/build/configur
 - Numbers differ from the report: check `pip freeze` against the pins (nltk 3.9.4 first).
 
 ## Limits to keep in mind
-Sentiment is VADER, a word list with rules. It was tested on movie reviews only (accuracy figures in `docs/report.md` once T15 is done: [PLACEHOLDER]), so read speech and lyric sentiment as a reading aid.
+Sentiment is VADER, a word list with rules. It was tested on movie reviews only (headline: 0.660 correct on a 200-review sample, 95% interval 0.592 to 0.722, about plus or minus 6.5 points; 0.682 on all 2,000 reviews; 0.671 on folds 6-10; the 0.1 cut-off was chosen on the same corpus; details in [report.md](report.md) and the About page, `#/about`), so read speech and lyric sentiment as a reading aid.
 
-More: [README](https://github.com/alexz606/NLPFinal#readme), Resources page on the site (`#/resources`).
+More: [report](report.md), [README](https://github.com/alexz606/NLPFinal#readme), Resources page on the site (`#/resources`).

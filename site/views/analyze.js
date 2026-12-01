@@ -70,7 +70,7 @@ export async function render(main, ctx) {
     if (!ctx.isCurrent()) return;
     progress.hidden = false;
     const hasPct = typeof p.pct === "number" && Number.isFinite(p.pct);
-    if (hasPct) progress.value = Math.max(0, Math.min(100, p.pct));
+    if (hasPct) progress.value = Math.max(Number(progress.getAttribute("value")) || 0, Math.min(100, p.pct)); // never goes backwards
     else progress.removeAttribute("value"); // indeterminate
     detail.textContent = p.message ? String(p.message).slice(0, 160) : "";
     const r = STAGE_ORDER.indexOf(p.stage);
@@ -141,7 +141,7 @@ export async function render(main, ctx) {
     resultsHost.setAttribute("aria-busy", "true");
     resultsHost.classList.add("dim");
     if (warmDone) rank = -1;
-    progress.value = 0;
+    if (warmDone) progress.value = 0;
     progress.hidden = false;
     setStatus(warmDone ? "Reading your text…" : GETTING_READY);
     try {

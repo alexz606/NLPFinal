@@ -90,7 +90,10 @@ def test_versions_match(pyodide_out):
 
 def test_bundled_sources_match_repo():
     """The files Pyodide runs must be the repo's pipeline files, not a stale copy."""
-    for f in ("__init__.py", "sections.py", "nltk_features.py"):
+    files = json.loads((ROOT / "site/py/pipeline/files.json").read_text(encoding="utf-8"))
+    assert {"__init__.py", "sections.py", "nltk_features.py"} <= set(files), files
+    assert sorted(p.name for p in (ROOT / "site/py/pipeline").glob("*.py")) == sorted(files), "bundle has files not in files.json"
+    for f in files:
         assert (ROOT / "site/py/pipeline" / f).read_bytes() == (ROOT / "pipeline" / f).read_bytes(), (
             f"site/py/pipeline/{f} is stale: rerun pipeline.bundle_pyodide")
 
