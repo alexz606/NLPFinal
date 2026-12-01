@@ -1,0 +1,16 @@
+{
+  "name": "review-analyzer-pyodide-tests",
+  "private": true,
+  "type": "module",
+  "description": "Node harness for site/worker.mjs (Pyodide 314.0.8 + built-in nltk 3.9.4)",
+  "scripts": {
+    "smoke": "node smoke.mjs",
+    "smoke:analyze": "node smoke.mjs --analyze"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "pyodide": "314.0.8"
+  }
+}

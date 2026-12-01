@@ -1,0 +1,155 @@
+{
+  "$id": "urn:speech-lyrics-analyzer:schema:index",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "groups": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "pattern": "^[a-z0-9-]+$",
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "texts": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "author": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "compound_mean": {
+            "maximum": 1,
+            "minimum": -1,
+            "type": "number"
+          },
+          "group": {
+            "pattern": "^[a-z0-9-]+$",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[a-z0-9-]+$",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "speech",
+              "lyrics",
+              "review"
+            ]
+          },
+          "label": {
+            "anyOf": [
+              {
+                "enum": [
+                  "pos",
+                  "neg"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mattr": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "n_entities": {
+            "description": "Distinct people + places + groups in the spaCy block",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "n_sections": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "n_sentences": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "n_words": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "sentiment_label": {
+            "enum": [
+              "positive",
+              "neutral",
+              "negative"
+            ],
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "author",
+          "compound_mean",
+          "group",
+          "id",
+          "kind",
+          "label",
+          "mattr",
+          "n_entities",
+          "n_sections",
+          "n_sentences",
+          "n_words",
+          "sentiment_label",
+          "title",
+          "year"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "groups",
+    "schema_version",
+    "texts"
+  ],
+  "type": "object"
+}

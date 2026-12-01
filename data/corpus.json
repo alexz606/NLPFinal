@@ -1,0 +1,273 @@
+{
+  "schema_version": "1.0.0",
+  "groups": [
+    {"id": "speeches", "label": "Inaugural addresses"},
+    {"id": "songs", "label": "Public-domain songs"},
+    {"id": "reviews", "label": "Sample reviews"}
+  ],
+  "texts": [
+    {
+      "id": "speech-1789-washington",
+      "group": "speeches",
+      "kind": "speech",
+      "title": "Inaugural Address",
+      "author": "George Washington",
+      "year": 1789,
+      "label": null,
+      "source": {
+        "type": "nltk",
+        "corpus": "inaugural",
+        "fileid": "1789-Washington.txt",
+        "license": "Public domain (US government work, 17 U.S.C. § 105)",
+        "credit": "NLTK inaugural corpus (C-SPAN compilation by Kathleen Ahrens)",
+        "url": "https://raw.githubusercontent.com/nltk/nltk_data/gh-pages/index.xml",
+        "note": null
+      }
+    },
+    {
+      "id": "speech-1865-lincoln",
+      "group": "speeches",
+      "kind": "speech",
+      "title": "Inaugural Address",
+      "author": "Abraham Lincoln",
+      "year": 1865,
+      "label": null,
+      "source": {
+        "type": "nltk",
+        "corpus": "inaugural",
+        "fileid": "1865-Lincoln.txt",
+        "license": "Public domain (US government work, 17 U.S.C. § 105)",
+        "credit": "NLTK inaugural corpus (C-SPAN compilation by Kathleen Ahrens)",
+        "url": "https://raw.githubusercontent.com/nltk/nltk_data/gh-pages/index.xml",
+        "note": null
+      }
+    },
+    {
+      "id": "speech-1933-roosevelt",
+      "group": "speeches",
+      "kind": "speech",
+      "title": "Inaugural Address",
+      "author": "Franklin D. Roosevelt",
+      "year": 1933,
+      "label": null,
+      "source": {
+        "type": "nltk",
+        "corpus": "inaugural",
+        "fileid": "1933-Roosevelt.txt",
+        "license": "Public domain (US government work, 17 U.S.C. § 105)",
+        "credit": "NLTK inaugural corpus (C-SPAN compilation by Kathleen Ahrens)",
+        "url": "https://raw.githubusercontent.com/nltk/nltk_data/gh-pages/index.xml",
+        "note": null
+      }
+    },
+    {
+      "id": "speech-1961-kennedy",
+      "group": "speeches",
+      "kind": "speech",
+      "title": "Inaugural Address",
+      "author": "John F. Kennedy",
+      "year": 1961,
+      "label": null,
+      "source": {
+        "type": "nltk",
+        "corpus": "inaugural",
+        "fileid": "1961-Kennedy.txt",
+        "license": "Public domain (US government work, 17 U.S.C. § 105)",
+        "credit": "NLTK inaugural corpus (C-SPAN compilation by Kathleen Ahrens)",
+        "url": "https://raw.githubusercontent.com/nltk/nltk_data/gh-pages/index.xml",
+        "note": null
+      }
+    },
+    {
+      "id": "speech-2009-obama",
+      "group": "speeches",
+      "kind": "speech",
+      "title": "Inaugural Address",
+      "author": "Barack Obama",
+      "year": 2009,
+      "label": null,
+      "source": {
+        "type": "nltk",
+        "corpus": "inaugural",
+        "fileid": "2009-Obama.txt",
+        "license": "Public domain (US government work, 17 U.S.C. § 105)",
+        "credit": "NLTK inaugural corpus (C-SPAN compilation by Kathleen Ahrens)",
+        "url": "https://raw.githubusercontent.com/nltk/nltk_data/gh-pages/index.xml",
+        "note": null
+      }
+    },
+    {
+      "id": "song-amazing-grace",
+      "group": "songs",
+      "kind": "lyrics",
+      "title": "Amazing Grace",
+      "author": "John Newton",
+      "year": 1779,
+      "label": null,
+      "source": {
+        "type": "file",
+        "path": "data/lyrics/amazing-grace.txt",
+        "license": "Public domain (published 1779)",
+        "credit": "Words by John Newton, Olney Hymns (1779)",
+        "url": null,
+        "note": "Six stanzas of the 1779 text, spelling modernised. Typed by hand from the standard public-domain text; not yet checked against a scan."
+      }
+    },
+    {
+      "id": "song-star-spangled-banner",
+      "group": "songs",
+      "kind": "lyrics",
+      "title": "The Star-Spangled Banner",
+      "author": "Francis Scott Key",
+      "year": 1814,
+      "label": null,
+      "source": {
+        "type": "file",
+        "path": "data/lyrics/star-spangled-banner.txt",
+        "license": "Public domain (published 1814)",
+        "credit": "Words by Francis Scott Key (1814)",
+        "url": null,
+        "note": "Four stanzas of the 1814 poem. Typed by hand from the standard printed text; not yet checked against a scan."
+      }
+    },
+    {
+      "id": "song-america-the-beautiful",
+      "group": "songs",
+      "kind": "lyrics",
+      "title": "America the Beautiful",
+      "author": "Katharine Lee Bates",
+      "year": 1911,
+      "label": null,
+      "source": {
+        "type": "file",
+        "path": "data/lyrics/america-the-beautiful.txt",
+        "license": "Public domain (published 1911)",
+        "credit": "Words by Katharine Lee Bates (first published 1895; 1911 text)",
+        "url": null,
+        "note": "Three stanzas of the 1911 text. Typed by hand from the standard printed text; not yet checked against a scan."
+      }
+    },
+    {
+      "id": "song-home-on-the-range",
+      "group": "songs",
+      "kind": "lyrics",
+      "title": "Home on the Range",
+      "author": "Brewster M. Higley (traditional)",
+      "year": 1873,
+      "label": null,
+      "source": {
+        "type": "file",
+        "path": "data/lyrics/home-on-the-range.txt",
+        "license": "Public domain (published 1873)",
+        "credit": "Words by Brewster M. Higley, traditional; earliest published text 1873",
+        "url": null,
+        "note": "Verse, chorus and two verses of the 1873 text. Typed by hand from memory of the standard text; not yet checked against a scan."
+      }
+    },
+    {
+      "id": "review-pos-cv000-29590",
+      "group": "reviews",
+      "kind": "review",
+      "title": "Movie review pos/cv000_29590",
+      "author": null,
+      "year": null,
+      "label": "pos",
+      "source": {
+        "type": "nltk",
+        "corpus": "movie_reviews",
+        "fileid": "pos/cv000_29590.txt",
+        "license": "CC BY 4.0",
+        "credit": "Pang & Lee (2004), Cornell movie review data v2.0",
+        "url": "http://www.cs.cornell.edu/people/pabo/movie-review-data/",
+        "note": "Lowercased, tokenized in the source; detokenized for display."
+      }
+    },
+    {
+      "id": "review-pos-cv001-18431",
+      "group": "reviews",
+      "kind": "review",
+      "title": "Movie review pos/cv001_18431",
+      "author": null,
+      "year": null,
+      "label": "pos",
+      "source": {
+        "type": "nltk",
+        "corpus": "movie_reviews",
+        "fileid": "pos/cv001_18431.txt",
+        "license": "CC BY 4.0",
+        "credit": "Pang & Lee (2004), Cornell movie review data v2.0",
+        "url": "http://www.cs.cornell.edu/people/pabo/movie-review-data/",
+        "note": "Lowercased, tokenized in the source; detokenized for display."
+      }
+    },
+    {
+      "id": "review-neg-cv000-29416",
+      "group": "reviews",
+      "kind": "review",
+      "title": "Movie review neg/cv000_29416",
+      "author": null,
+      "year": null,
+      "label": "neg",
+      "source": {
+        "type": "nltk",
+        "corpus": "movie_reviews",
+        "fileid": "neg/cv000_29416.txt",
+        "license": "CC BY 4.0",
+        "credit": "Pang & Lee (2004), Cornell movie review data v2.0",
+        "url": "http://www.cs.cornell.edu/people/pabo/movie-review-data/",
+        "note": "Lowercased, tokenized in the source; detokenized for display."
+      }
+    },
+    {
+      "id": "review-neg-cv001-19502",
+      "group": "reviews",
+      "kind": "review",
+      "title": "Movie review neg/cv001_19502",
+      "author": null,
+      "year": null,
+      "label": "neg",
+      "source": {
+        "type": "nltk",
+        "corpus": "movie_reviews",
+        "fileid": "neg/cv001_19502.txt",
+        "license": "CC BY 4.0",
+        "credit": "Pang & Lee (2004), Cornell movie review data v2.0",
+        "url": "http://www.cs.cornell.edu/people/pabo/movie-review-data/",
+        "note": "Lowercased, tokenized in the source; detokenized for display."
+      }
+    }
+  ],
+  "eval": {
+    "movie_reviews": {"n_per_label": 100, "seed": 42},
+    "sentence_polarity": {"subset": "full"}
+  },
+  "datasets": [
+    {
+      "id": "inaugural",
+      "name": "NLTK Inaugural Address Corpus",
+      "version": "unversioned (as shipped in NLTK data; README gives no version)",
+      "license": "Public domain (US government works)",
+      "citation": "Inaugural Address Corpus, compiled by Kathleen Ahrens from C-SPAN sources, distributed with NLTK (nltk_data corpora/inaugural/README).",
+      "url": "https://raw.githubusercontent.com/nltk/nltk_data/gh-pages/index.xml",
+      "used_for": "Five inaugural addresses in the library (speeches group)"
+    },
+    {
+      "id": "movie_reviews",
+      "name": "Sentiment Polarity Dataset v2.0",
+      "version": "2.0",
+      "license": "CC BY 4.0",
+      "citation": "Pang, B. & Lee, L. (2004). A Sentimental Education: Sentiment Analysis Using Subjectivity Summarization Based on Minimum Cuts. Proceedings of the ACL.",
+      "url": "http://www.cs.cornell.edu/people/pabo/movie-review-data/",
+      "used_for": "Four sample reviews in the library; VADER evaluation (balanced sample of 200, and full 2,000)"
+    },
+    {
+      "id": "sentence_polarity",
+      "name": "Sentence Polarity Dataset v1.0",
+      "version": "1.0",
+      "license": "CC BY 4.0",
+      "citation": "Pang, B. & Lee, L. (2005). Seeing stars: Exploiting class relationships for sentiment categorization with respect to rating scales. Proceedings of the ACL.",
+      "url": "http://www.cs.cornell.edu/people/pabo/movie-review-data/",
+      "used_for": "Sentence-level VADER evaluation (full 10,662 snippets)"
+    }
+  ]
+}

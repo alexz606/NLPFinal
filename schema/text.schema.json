@@ -1,0 +1,927 @@
+{
+  "$defs": {
+    "count_word": {
+      "additionalProperties": false,
+      "properties": {
+        "count": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "word": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "count",
+        "word"
+      ],
+      "type": "object"
+    },
+    "entity": {
+      "additionalProperties": false,
+      "properties": {
+        "count": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "key": {
+          "type": "string"
+        },
+        "label": {
+          "enum": [
+            "PERSON",
+            "GPE",
+            "LOC",
+            "FAC",
+            "NORP",
+            "ORG"
+          ]
+        },
+        "sections": {
+          "items": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "source": {
+          "enum": [
+            "ruler",
+            "model"
+          ]
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "count",
+        "key",
+        "label",
+        "sections",
+        "source",
+        "text"
+      ],
+      "type": "object"
+    },
+    "nltk": {
+      "additionalProperties": false,
+      "properties": {
+        "collocations": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "count": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "phrase": {
+                "type": "string"
+              },
+              "score": {
+                "type": "number"
+              },
+              "words": {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 2,
+                "minItems": 2,
+                "type": "array"
+              }
+            },
+            "required": [
+              "count",
+              "phrase",
+              "score",
+              "words"
+            ],
+            "type": "object"
+          },
+          "maxItems": 10,
+          "type": "array"
+        },
+        "counts": {
+          "additionalProperties": false,
+          "properties": {
+            "n_sentences": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "n_types": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "n_words": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "n_sentences",
+            "n_types",
+            "n_words"
+          ],
+          "type": "object"
+        },
+        "lemma_richness": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "mattr": {
+                  "anyOf": [
+                    {
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "mattr_window": {
+                  "anyOf": [
+                    {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "n_lemma_types": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "n_lemmas": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "root_ttr": {
+                  "anyOf": [
+                    {
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "ttr": {
+                  "anyOf": [
+                    {
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "mattr",
+                "mattr_window",
+                "n_lemma_types",
+                "n_lemmas",
+                "root_ttr",
+                "ttr"
+              ],
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "nltk_version": {
+          "type": "string"
+        },
+        "richness": {
+          "additionalProperties": false,
+          "properties": {
+            "overall": {
+              "$ref": "#/$defs/richness"
+            },
+            "sections": {
+              "items": {
+                "$ref": "#/$defs/richness_section"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "overall",
+            "sections"
+          ],
+          "type": "object"
+        },
+        "section_top_words": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "index": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "words": {
+                "items": {
+                  "$ref": "#/$defs/count_word"
+                },
+                "maxItems": 5,
+                "type": "array"
+              }
+            },
+            "required": [
+              "index",
+              "words"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "sentiment": {
+          "additionalProperties": false,
+          "properties": {
+            "compound_mean": {
+              "maximum": 1,
+              "minimum": -1,
+              "type": "number"
+            },
+            "label": {
+              "enum": [
+                "positive",
+                "neutral",
+                "negative"
+              ],
+              "type": "string"
+            },
+            "method": {
+              "const": "vader_sentence_mean"
+            },
+            "sections": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "compound_mean": {
+                    "maximum": 1,
+                    "minimum": -1,
+                    "type": "number"
+                  },
+                  "index": {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "label": {
+                    "enum": [
+                      "positive",
+                      "neutral",
+                      "negative"
+                    ],
+                    "type": "string"
+                  },
+                  "n_sentences": {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "neg_share": {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "neu_share": {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "pos_share": {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "compound_mean",
+                  "index",
+                  "label",
+                  "n_sentences",
+                  "neg_share",
+                  "neu_share",
+                  "pos_share"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "sentences": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "compound": {
+                    "maximum": 1,
+                    "minimum": -1,
+                    "type": "number"
+                  },
+                  "index": {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "label": {
+                    "enum": [
+                      "positive",
+                      "neutral",
+                      "negative"
+                    ],
+                    "type": "string"
+                  },
+                  "section": {
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "compound",
+                  "index",
+                  "label",
+                  "section"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "compound_mean",
+            "label",
+            "method",
+            "sections",
+            "sentences"
+          ],
+          "type": "object"
+        },
+        "top_words": {
+          "items": {
+            "$ref": "#/$defs/count_word"
+          },
+          "maxItems": 25,
+          "type": "array"
+        }
+      },
+      "required": [
+        "collocations",
+        "counts",
+        "lemma_richness",
+        "nltk_version",
+        "richness",
+        "section_top_words",
+        "sentiment",
+        "top_words"
+      ],
+      "type": "object"
+    },
+    "richness": {
+      "additionalProperties": false,
+      "properties": {
+        "hapax_ratio": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "mattr": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "mattr_window": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "n_types": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "n_words": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "root_ttr": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ttr": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "hapax_ratio",
+        "mattr",
+        "mattr_window",
+        "n_types",
+        "n_words",
+        "root_ttr",
+        "ttr"
+      ],
+      "type": "object"
+    },
+    "richness_section": {
+      "additionalProperties": false,
+      "properties": {
+        "hapax_ratio": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "index": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "mattr": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "mattr_window": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "n_types": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "n_words": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "root_ttr": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ttr": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "hapax_ratio",
+        "index",
+        "mattr",
+        "mattr_window",
+        "n_types",
+        "n_words",
+        "root_ttr",
+        "ttr"
+      ],
+      "type": "object"
+    },
+    "section": {
+      "additionalProperties": false,
+      "properties": {
+        "char_end": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "char_start": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "index": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "label": {
+          "type": "string"
+        },
+        "rule": {
+          "enum": [
+            "stanzas",
+            "paragraphs",
+            "equal_chunks"
+          ]
+        },
+        "sentences": {
+          "items": {
+            "$ref": "#/$defs/sentence"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "char_end",
+        "char_start",
+        "index",
+        "label",
+        "rule",
+        "sentences"
+      ],
+      "type": "object"
+    },
+    "sentence": {
+      "additionalProperties": false,
+      "properties": {
+        "char_end": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "char_start": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "index": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "char_end",
+        "char_start",
+        "index",
+        "text"
+      ],
+      "type": "object"
+    },
+    "spacy": {
+      "additionalProperties": false,
+      "properties": {
+        "aspects": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "aspect": {
+                "type": "string"
+              },
+              "count": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "modifiers": {
+                "items": {
+                  "$ref": "#/$defs/count_word"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "phrase": {
+                "type": "string"
+              },
+              "sections": {
+                "items": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "type": "array",
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "aspect",
+              "count",
+              "modifiers",
+              "phrase",
+              "sections"
+            ],
+            "type": "object"
+          },
+          "maxItems": 20,
+          "type": "array"
+        },
+        "entities": {
+          "additionalProperties": false,
+          "properties": {
+            "groups": {
+              "items": {
+                "$ref": "#/$defs/entity"
+              },
+              "maxItems": 30,
+              "type": "array"
+            },
+            "people": {
+              "items": {
+                "$ref": "#/$defs/entity"
+              },
+              "maxItems": 30,
+              "type": "array"
+            },
+            "places": {
+              "items": {
+                "$ref": "#/$defs/entity"
+              },
+              "maxItems": 30,
+              "type": "array"
+            }
+          },
+          "required": [
+            "groups",
+            "people",
+            "places"
+          ],
+          "type": "object"
+        },
+        "model": {
+          "type": "string"
+        },
+        "model_version": {
+          "type": "string"
+        },
+        "noun_phrases": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "count": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "sections": {
+                "items": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "type": "array",
+                "uniqueItems": true
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "count",
+              "sections",
+              "text"
+            ],
+            "type": "object"
+          },
+          "maxItems": 25,
+          "type": "array"
+        },
+        "sections": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "groups": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "index": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "noun_phrases": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "people": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "places": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "groups",
+              "index",
+              "noun_phrases",
+              "people",
+              "places"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "spacy_version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "aspects",
+        "entities",
+        "model",
+        "model_version",
+        "noun_phrases",
+        "sections",
+        "spacy_version"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "urn:speech-lyrics-analyzer:schema:text",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Built text (texts/<id>.json) and live browser result (id 'live', group 'live', source null, spacy null, nltk.lemma_richness null).",
+  "properties": {
+    "author": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "group": {
+      "pattern": "^[a-z0-9-]+$",
+      "type": "string"
+    },
+    "id": {
+      "pattern": "^[a-z0-9-]+$",
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "speech",
+        "lyrics",
+        "review"
+      ]
+    },
+    "label": {
+      "anyOf": [
+        {
+          "enum": [
+            "pos",
+            "neg"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "nltk": {
+      "$ref": "#/$defs/nltk"
+    },
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "sections": {
+      "items": {
+        "$ref": "#/$defs/section"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "source": {
+      "anyOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "credit": {
+              "type": "string"
+            },
+            "license": {
+              "type": "string"
+            },
+            "note": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "url": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "credit",
+            "license",
+            "note",
+            "url"
+          ],
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "spacy": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/spacy"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "text": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "year": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "author",
+    "group",
+    "id",
+    "kind",
+    "label",
+    "nltk",
+    "schema_version",
+    "sections",
+    "source",
+    "spacy",
+    "text",
+    "title",
+    "year"
+  ],
+  "type": "object"
+}

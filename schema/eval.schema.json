@@ -1,0 +1,279 @@
+{
+  "$id": "urn:speech-lyrics-analyzer:schema:eval",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "datasets": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "citation": {
+            "type": "string"
+          },
+          "id": {
+            "enum": [
+              "movie_reviews",
+              "sentence_polarity"
+            ]
+          },
+          "license": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "citation",
+          "id",
+          "license",
+          "name",
+          "url"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "errors": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "fileid": {
+            "type": "string"
+          },
+          "gold": {
+            "enum": [
+              "pos",
+              "neg"
+            ]
+          },
+          "predicted": {
+            "enum": [
+              "pos",
+              "neg"
+            ]
+          },
+          "score": {
+            "maximum": 1,
+            "minimum": -1,
+            "type": "number"
+          },
+          "snippet": {
+            "maxLength": 200,
+            "type": "string"
+          }
+        },
+        "required": [
+          "fileid",
+          "gold",
+          "predicted",
+          "score",
+          "snippet"
+        ],
+        "type": "object"
+      },
+      "maxItems": 8,
+      "type": "array"
+    },
+    "headline": {
+      "enum": [
+        "reviews_sample_document",
+        "reviews_sample_sentence_mean",
+        "reviews_full_document",
+        "reviews_full_sentence_mean",
+        "sentence_polarity_full"
+      ]
+    },
+    "nltk_version": {
+      "type": "string"
+    },
+    "results": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "accuracy": {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "confusion": {
+            "additionalProperties": false,
+            "description": "Rows = gold, columns = predicted",
+            "properties": {
+              "labels": {
+                "const": [
+                  "neg",
+                  "pos"
+                ]
+              },
+              "matrix": {
+                "items": {
+                  "items": {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                "maxItems": 2,
+                "minItems": 2,
+                "type": "array"
+              }
+            },
+            "required": [
+              "labels",
+              "matrix"
+            ],
+            "type": "object"
+          },
+          "dataset": {
+            "enum": [
+              "movie_reviews",
+              "sentence_polarity"
+            ]
+          },
+          "description": {
+            "type": "string"
+          },
+          "id": {
+            "enum": [
+              "reviews_sample_document",
+              "reviews_sample_sentence_mean",
+              "reviews_full_document",
+              "reviews_full_sentence_mean",
+              "sentence_polarity_full"
+            ]
+          },
+          "method": {
+            "enum": [
+              "document",
+              "sentence_mean",
+              "sentence"
+            ]
+          },
+          "n": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "per_label": {
+            "additionalProperties": false,
+            "properties": {
+              "neg": {
+                "additionalProperties": false,
+                "properties": {
+                  "f1": {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "precision": {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "recall": {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "f1",
+                  "precision",
+                  "recall"
+                ],
+                "type": "object"
+              },
+              "pos": {
+                "additionalProperties": false,
+                "properties": {
+                  "f1": {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "precision": {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "recall": {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "f1",
+                  "precision",
+                  "recall"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "neg",
+              "pos"
+            ],
+            "type": "object"
+          },
+          "subset": {
+            "enum": [
+              "sample",
+              "full"
+            ]
+          },
+          "threshold": {
+            "type": "number"
+          },
+          "unit": {
+            "enum": [
+              "document",
+              "sentence"
+            ]
+          }
+        },
+        "required": [
+          "accuracy",
+          "confusion",
+          "dataset",
+          "description",
+          "id",
+          "method",
+          "n",
+          "per_label",
+          "subset",
+          "threshold",
+          "unit"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "schema_version": {
+      "const": "1.0.0"
+    }
+  },
+  "required": [
+    "datasets",
+    "errors",
+    "headline",
+    "nltk_version",
+    "results",
+    "schema_version"
+  ],
+  "type": "object"
+}

@@ -1,0 +1,47 @@
+{
+  "$id": "urn:speech-lyrics-analyzer:schema:build_info",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "chartjs": {
+      "type": "string"
+    },
+    "git_sha": {
+      "type": "string"
+    },
+    "model": {
+      "type": "string"
+    },
+    "n_texts": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "nltk": {
+      "type": "string"
+    },
+    "pyodide": {
+      "type": "string"
+    },
+    "python": {
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "spacy": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "chartjs",
+    "git_sha",
+    "model",
+    "n_texts",
+    "nltk",
+    "pyodide",
+    "python",
+    "schema_version",
+    "spacy"
+  ],
+  "type": "object"
+}
