@@ -1,0 +1,35 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+# Netlify runs `pip install -r requirements.txt` (base dir = repo root) before this command.
+# Every line of the command ends with `&&` so any failing step fails the deploy.
+[build]
+  publish = "site"
+  command = """
+python -m nltk.downloader -e -d ./nltk_data punkt_tab stopwords vader_lexicon movie_reviews sentence_polarity inaugural &&
+export NLTK_DATA=$PWD/nltk_data &&
+python -c "import nltk; [nltk.data.find(p) for p in ('tokenizers/punkt_tab/english/', 'corpora/stopwords/english', 'sentiment/vader_lexicon.zip/vader_lexicon/', 'corpora/movie_reviews', 'corpora/sentence_polarity', 'corpora/inaugural')]; print('nltk_data OK')" &&
+python -m pipeline.build --out site/data &&
+python -m pipeline.evaluate --out site/data/eval.json &&
+python -m pipeline.bundle_pyodide --nltk-data ./nltk_data --site site
+"""
+
+[build.environment]
+  PYTHON_VERSION = "3.13"
+
+# Security header on every response.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+
+# Regenerated on every build; a short cache is fine.
+[[headers]]
+  for = "/data/*"
+  [headers.values]
+    Cache-Control = "public, max-age=300"
+
+# Pyodide-side NLTK data zip. Not content-hashed, so no `immutable`.
+[[headers]]
+  for = "/pyodide/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"

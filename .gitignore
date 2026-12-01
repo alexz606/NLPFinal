@@ -10,3 +10,8 @@ node_modules/
 test-results/
 playwright-report/
 .claude/agent-memory-local/
+.pytest_cache/
+.netlify/
+# Secrets never go in git (netlify.toml holds none)
+.env
+.env.*

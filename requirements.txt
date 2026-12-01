@@ -1,0 +1,8 @@
+# Build-time dependencies (Netlify runs: pip install -r requirements.txt).
+# nltk must equal Pyodide 314.0.8's bundled nltk. Change versions only together with a passing parity test.
+nltk==3.9.4
+spacy==3.8.18
+# spaCy pipeline package: install the wheel directly, not via `spacy download`.
+en_core_web_sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
+# Used by pipeline/build.py to validate the JSON output against schema/.
+jsonschema==4.26.0

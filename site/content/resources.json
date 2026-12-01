@@ -1,0 +1,87 @@
+{
+  "groups": [
+    {
+      "title": "This project",
+      "links": [
+        {"label": "GitHub repository", "url": "https://github.com/alexz606/NLPFinal", "note": "Source code, tests and the build pipeline."},
+        {"label": "Step-by-step guide (GUIDE.md)", "url": "https://github.com/alexz606/NLPFinal/blob/main/docs/GUIDE.md", "note": "Clone, build locally, test and deploy to Netlify."},
+        {"label": "README: Deploy to Netlify", "url": "https://github.com/alexz606/NLPFinal#deploy-to-netlify", "note": "The short deploy section of the README."}
+      ]
+    },
+    {
+      "title": "NLTK (build time and in your browser)",
+      "links": [
+        {"label": "NLTK documentation: how-tos", "url": "https://www.nltk.org/howto.html", "note": "Index of the official worked examples."},
+        {"label": "NLTK sentiment how-to (VADER)", "url": "https://www.nltk.org/howto/sentiment.html", "note": "How SentimentIntensityAnalyzer is used."},
+        {"label": "NLTK collocations how-to", "url": "https://www.nltk.org/howto/collocations.html", "note": "Key phrases (bigrams ranked by likelihood ratio)."},
+        {"label": "NLTK metrics how-to", "url": "https://www.nltk.org/howto/metrics.html", "note": "Accuracy, precision, recall, F-measure, confusion matrix."},
+        {"label": "NLTK FreqDist API", "url": "https://www.nltk.org/api/nltk.probability.FreqDist.html", "note": "Word counts and hapax words behind the top-words and richness panels."},
+        {"label": "NLTK tokenizers (Punkt)", "url": "https://www.nltk.org/api/nltk.tokenize.punkt.html", "note": "Sentence splitting."},
+        {"label": "NLTK data packages", "url": "https://www.nltk.org/data.html", "note": "How corpora and models such as punkt_tab and vader_lexicon are downloaded."},
+        {"label": "NLTK data index", "url": "https://www.nltk.org/nltk_data/", "note": "Where the inaugural, movie_reviews and sentence_polarity corpora are listed."},
+        {"label": "NLTK on PyPI (3.9.4)", "url": "https://pypi.org/project/nltk/3.9.4/", "note": "The pinned version, identical to the one built into Pyodide 314.0.8."}
+      ]
+    },
+    {
+      "title": "spaCy (build time only)",
+      "links": [
+        {"label": "spaCy linguistic features", "url": "https://spacy.io/usage/linguistic-features", "note": "Entities, noun chunks, lemmas and dependency parse."},
+        {"label": "spaCy named entities", "url": "https://spacy.io/usage/linguistic-features#named-entities", "note": "People, places and groups (PERSON, GPE, LOC, FAC, NORP, ORG)."},
+        {"label": "spaCy EntityRuler", "url": "https://spacy.io/usage/rule-based-matching#entityruler", "note": "Rule-based patches for names the small model misses."},
+        {"label": "spaCy EntityRuler API", "url": "https://spacy.io/api/entityruler", "note": "API reference for the ruler component."},
+        {"label": "spaCy English models", "url": "https://spacy.io/models/en", "note": "Model overview and per-label accuracy."},
+        {"label": "en_core_web_sm model card", "url": "https://spacy.io/models/en#en_core_web_sm", "note": "The small English pipeline used here (trained on OntoNotes 5, MIT license)."},
+        {"label": "en_core_web_sm 3.8.0 release", "url": "https://github.com/explosion/spacy-models/releases/tag/en_core_web_sm-3.8.0", "note": "The exact model release pinned in requirements.txt."},
+        {"label": "spaCy models and installation", "url": "https://spacy.io/usage/models", "note": "Installing a model from a pinned wheel."}
+      ]
+    },
+    {
+      "title": "VADER sentiment",
+      "links": [
+        {"label": "VADER: vaderSentiment repository", "url": "https://github.com/cjhutto/vaderSentiment", "note": "Original code, README and the paper reference. Cite: Hutto, C.J. & Gilbert, E. (2014), VADER: A Parsimonious Rule-based Model for Sentiment Analysis of Social Media Text, ICWSM. MIT license."},
+        {"label": "NLTK VADER source", "url": "https://github.com/nltk/nltk/blob/develop/nltk/sentiment/vader.py", "note": "The implementation this site runs, with its rule constants."}
+      ]
+    },
+    {
+      "title": "Datasets and licenses",
+      "links": [
+        {"label": "Pang & Lee movie review data (Cornell)", "url": "https://www.cs.cornell.edu/people/pabo/movie-review-data/", "note": "movie_reviews (Pang & Lee, ACL 2004) and sentence_polarity (Pang & Lee, ACL 2005). Both CC BY 4.0 per the NLTK data index."},
+        {"label": "NLTK data index (licenses)", "url": "https://github.com/nltk/nltk_data/blob/gh-pages/index.xml", "note": "Where the corpus licenses are recorded."},
+        {"label": "Creative Commons BY 4.0 license", "url": "https://creativecommons.org/licenses/by/4.0/", "note": "Terms for the two review datasets."},
+        {"label": "17 U.S.C. 105 (US government works)", "url": "https://www.law.cornell.edu/uscode/text/17/105", "note": "Why the inaugural addresses are public domain."},
+        {"label": "IMDB dataset (Maas et al., 2011)", "url": "https://ai.stanford.edu/~amaas/data/sentiment/", "note": "Considered as an offline option only; not redistributed on this site."}
+      ]
+    },
+    {
+      "title": "Pyodide (Python in your browser)",
+      "links": [
+        {"label": "Pyodide quickstart", "url": "https://pyodide.org/en/stable/usage/quickstart.html", "note": "Loading Pyodide from a CDN."},
+        {"label": "Pyodide in a web worker", "url": "https://pyodide.org/en/stable/usage/webworker.html", "note": "Why analysis runs off the main thread."},
+        {"label": "Pyodide: loading packages", "url": "https://pyodide.org/en/stable/usage/loading-packages.html", "note": "How NLTK is loaded with loadPackage."},
+        {"label": "Pyodide JavaScript API", "url": "https://pyodide.org/en/stable/usage/api/js-api.html", "note": "unpackArchive and the file system helpers."},
+        {"label": "Packages built into Pyodide", "url": "https://pyodide.org/en/stable/usage/packages-in-pyodide.html", "note": "Why NLTK works in the browser and spaCy does not."},
+        {"label": "Pyodide 314.0.8 on jsDelivr", "url": "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/", "note": "The CDN folder this site loads at run time. Pyodide is MPL-2.0."}
+      ]
+    },
+    {
+      "title": "Charts",
+      "links": [
+        {"label": "Chart.js documentation", "url": "https://www.chartjs.org/docs/latest/getting-started/", "note": "Getting started."},
+        {"label": "Chart.js bar charts", "url": "https://www.chartjs.org/docs/latest/charts/bar.html", "note": "Used for sentiment and richness by section."},
+        {"label": "Chart.js accessibility", "url": "https://www.chartjs.org/docs/latest/general/accessibility.html", "note": "Why each chart has a matching data table."}
+      ]
+    },
+    {
+      "title": "Netlify (deploying this site)",
+      "links": [
+        {"label": "Netlify: file-based configuration (netlify.toml)", "url": "https://docs.netlify.com/build/configure-builds/file-based-configuration/", "note": "Build command, publish folder, environment and headers."},
+        {"label": "Netlify: build configuration overview", "url": "https://docs.netlify.com/build/configure-builds/overview/", "note": "How a build runs."},
+        {"label": "Netlify: manage dependencies (Python)", "url": "https://docs.netlify.com/build/configure-builds/manage-dependencies/#python", "note": "requirements.txt is installed with pip."},
+        {"label": "Netlify: available software at build time", "url": "https://docs.netlify.com/build/configure-builds/available-software-at-build-time/", "note": "Python versions and PYTHON_VERSION."},
+        {"label": "Netlify: environment variables", "url": "https://docs.netlify.com/build/configure-builds/environment-variables/", "note": "Build-time variables."},
+        {"label": "Netlify: custom headers", "url": "https://docs.netlify.com/manage/routing/headers/", "note": "Cache and security headers for the static files."},
+        {"label": "Netlify: deploy previews", "url": "https://docs.netlify.com/deploy/deploy-types/deploy-previews/", "note": "Testing before publishing."}
+      ]
+    }
+  ]
+}

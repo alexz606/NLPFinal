@@ -1,0 +1,77 @@
+{
+  "sections": [
+    {
+      "id": "limitations",
+      "heading": "Read this first: what the numbers can and cannot tell you",
+      "paragraphs": [
+        "Sentiment here is a lexicon-based estimate of tone, not the truth about what the author meant. VADER looks words up in a list and applies a few rules, so it can miss sarcasm, irony and words whose feeling depends on the topic (for example, \"unpredictable\" is praise for a thriller).",
+        "It was tested on movie reviews, which are not speeches or songs. We have no labelled speeches or lyrics, so we cannot say how accurate it is on them. Treat the sentiment of a speech or song as a reading aid, not a measurement.",
+        "The accuracy figures below come from one labelled sample, so they carry sampling error. [PLACEHOLDER: add the 95% interval for the headline accuracy once eval.json exists (T11/T15).]"
+      ]
+    },
+    {
+      "id": "what-it-does",
+      "heading": "What this site does",
+      "paragraphs": [
+        "It reads a speech, a song or a review, splits it into sections (stanzas or paragraphs, or equal parts when there are none), and shows how the tone and the vocabulary change from section to section.",
+        "Every panel carries a badge. NLTK means the result comes from the NLTK library. spaCy means it comes from spaCy. Some panels use both."
+      ]
+    },
+    {
+      "id": "how-it-works",
+      "heading": "How it works",
+      "paragraphs": [
+        "When the site is built on Netlify, Python runs NLTK and spaCy over the built-in library and writes plain JSON files. Your browser only downloads those files and draws the charts.",
+        "The Analyze page runs NLTK in your browser with Pyodide (Python compiled to WebAssembly) inside a background worker. Your text never leaves your device. The first run downloads several megabytes, so it takes a moment.",
+        "spaCy cannot run in the browser, so for your own text the people, places, groups and noun phrases are not available. Built-in texts have them.",
+        "There are no servers, no Netlify Functions and no outside APIs behind this site."
+      ]
+    },
+    {
+      "id": "sentiment",
+      "heading": "Sentiment (NLTK, VADER)",
+      "paragraphs": [
+        "VADER gives each sentence a score called compound, from -1 (very negative) to +1 (very positive). A sentence is called positive at 0.05 or above, negative at -0.05 or below, and neutral in between.",
+        "A section's score is the average of its sentence scores. Averaging sentences works better than scoring a whole long text at once, because long texts mix praise and complaint."
+      ]
+    },
+    {
+      "id": "richness",
+      "heading": "Vocabulary variety (NLTK)",
+      "paragraphs": [
+        "Vocabulary variety asks how often the writer reaches for a new word instead of repeating one. The headline number is MATTR: the share of distinct words in each 50-word window, averaged over the text. Higher means more varied.",
+        "A plain type-token ratio (distinct words divided by all words) falls as texts get longer, so it cannot compare a short song with a long speech. MATTR fixes the window size, so it can. Sections shorter than 50 words use the plain ratio instead, which is noted in the panel.",
+        "Songs repeat words on purpose, so a low score there is style, not poor writing."
+      ]
+    },
+    {
+      "id": "entities",
+      "heading": "People, places, groups and noun phrases (spaCy)",
+      "paragraphs": [
+        "spaCy's small English model (en_core_web_sm) finds names. We group them as people, places (countries, cities, landmarks) and groups (nationalities and organisations).",
+        "The model makes mistakes on historical text, so a small set of hand-written rules (an EntityRuler) fixes names we checked in our own texts. Each entity says whether it came from the model or a rule.",
+        "Facilities and works of art are the least reliable labels in this model. Treat them with caution."
+      ]
+    },
+    {
+      "id": "evaluation",
+      "heading": "How well does the sentiment work?",
+      "paragraphs": [
+        "Accuracy is the share of reviews whose predicted label (positive or negative) matches the label the reviewer's own star rating gave them. Guessing would score 0.50.",
+        "Headline: VADER, averaging sentence scores, on a balanced sample of 200 movie reviews (100 positive, 100 negative, chosen with a fixed random seed). [PLACEHOLDER: accuracy and interval from eval.json, filled by T15.]",
+        "The tables below are generated from the build's evaluation file and also show the whole 2,000-review set and 10,662 review snippets for reference.",
+        "The 0.1 cut-off used for the sentence-average method was chosen in earlier exploration on the same movie review data, not on separate held-out data. The reported accuracy for that method is therefore slightly optimistic. [PLACEHOLDER: confirm wording against pipeline/evaluate.py in T11.]",
+        "[PLACEHOLDER: typical error causes (plot summaries, sarcasm, negation, domain words, mixed reviews) with counts from the tagged error sample, T11/T15.]"
+      ]
+    },
+    {
+      "id": "data-credits",
+      "heading": "Data and credits",
+      "paragraphs": [
+        "Inaugural addresses: NLTK inaugural corpus, US government works, public domain. Songs: public-domain texts typed from the standard versions, each with a source note on its page.",
+        "Movie reviews and review snippets: Bo Pang and Lillian Lee (Sentiment Polarity Dataset v2.0, ACL 2004; Sentence Polarity Dataset v1.0, ACL 2005), CC BY 4.0. Shown text is detokenized for display.",
+        "VADER lexicon: Hutto and Gilbert (2014), MIT license. NLTK: Apache-2.0. spaCy and en_core_web_sm: MIT. Pyodide: MPL-2.0. See the Resources page for links."
+      ]
+    }
+  ]
+}
